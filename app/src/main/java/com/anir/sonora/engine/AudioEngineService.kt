@@ -30,6 +30,7 @@ import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
+import okhttp3.Request
 import androidx.media3.session.SessionResult
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
@@ -37,6 +38,7 @@ import com.anir.sonora.MainActivity
 import com.anir.sonora.R
 import com.anir.sonora.SonoraApplication
 import com.anir.sonora.core.common.isValidTrackId
+import com.anir.sonora.core.network.AudioEndpointResolver
 import com.anir.sonora.core.model.Track
 import com.anir.sonora.report.ErrorReporter
 import kotlinx.coroutines.CoroutineScope
@@ -230,6 +232,19 @@ class AudioEngineService : MediaSessionService() {
         }
     }
 
+
+    /** Cheap reachability probe: a one-byte range request against the resolved stream. */
+    private fun isReachable(endpoint: AudioEndpointResolver.Endpoint): Boolean = runCatching {
+        val request = Request.Builder()
+            .url(endpoint.url)
+            .header("Range", "bytes=0-0")
+            .apply { endpoint.headers.forEach { (k, v) -> header(k, v) } }
+            .build()
+        container.httpClient.newCall(request).execute().use { response ->
+            response.code in 200..399
+        }
+    }.getOrDefault(false)
+
     private fun resolveDataSpec(spec: DataSpec): DataSpec {
         if (spec.uri.scheme != SONORA_URI_SCHEME) return spec
         val trackId = spec.uri.lastPathSegment?.takeIf(::isValidTrackId) ?: throw IOException("Invalid track ID")
@@ -243,12 +258,24 @@ class AudioEngineService : MediaSessionService() {
             return spec.buildUpon().setKey(key).build()
         }
 
-        val endpoint = try {
+        var endpoint = try {
             container.resolver.resolve(trackId)
         } catch (e: IOException) {
             throw e
         } catch (e: Exception) {
             throw IOException("مش قادر أجيب مسار الصوت لـ $trackId", e)
+        }
+
+        // A cached link can expire between the tap and the player opening it: check it first and
+        // resolve a fresh one instead of handing the player a URL the server will refuse.
+        if (!isReachable(endpoint)) {
+            ErrorReporter.log("playback", "stale stream url for $trackId, re-resolving")
+            container.resolver.invalidate(trackId)
+            endpoint = try {
+                container.resolver.resolve(trackId)
+            } catch (e: Exception) {
+                throw IOException("مش قادر أجيب مسار الصوت لـ $trackId", e)
+            }
         }
 
         return spec.buildUpon()

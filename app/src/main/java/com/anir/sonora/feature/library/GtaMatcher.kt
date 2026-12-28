@@ -53,7 +53,13 @@ object GtaMatcher {
     private fun titleMatches(wanted: String, found: String): Boolean {
         val a = tokens(wanted)
         val b = tokens(found)
-        if (a.isEmpty() || b.isEmpty()) return false
+        // Very short titles ("I", "X", "B.M.F.") carry no usable tokens: compare the text itself.
+        if (a.isEmpty()) {
+            val w = clean(wanted).lowercase().replace(Regex("[^\\p{L}\\p{N}]"), "")
+            val f = clean(found).lowercase().replace(Regex("[^\\p{L}\\p{N}]"), "")
+            return w.isNotEmpty() && (f == w || f.startsWith(w))
+        }
+        if (b.isEmpty()) return false
         if (clean(wanted).equals(clean(found), ignoreCase = true)) return true
         val overlap = a.intersect(b).size
         return overlap >= maxOf(1, (a.size * 0.6).toInt())
@@ -63,7 +69,10 @@ object GtaMatcher {
         val a = tokens(wanted)
         if (a.isEmpty()) return true
         val b = tokens(found)
-        return a.intersect(b).isNotEmpty()
+        if (a.intersect(b).isNotEmpty()) return true
+        // Catalogue credits often add or reorder names: accept a substring hit on the whole credit.
+        val haystack = found.lowercase()
+        return a.any { it.length > 2 && haystack.contains(it) }
     }
 
     private fun queriesFor(song: RadioSong): List<String> {
