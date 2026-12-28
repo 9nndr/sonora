@@ -1,11 +1,11 @@
-package dev.sonora.player.engine
+package com.anir.sonora.engine
 
-import dev.sonora.player.core.model.Track
-import dev.sonora.player.core.model.VaultSnapshot
-import dev.sonora.player.core.network.AudioEndpointResolver
-import dev.sonora.player.core.network.MusicCatalog
-import dev.sonora.player.core.model.CatalogEntry
-import dev.sonora.player.report.ErrorReporter
+import com.anir.sonora.core.model.Track
+import com.anir.sonora.core.model.VaultSnapshot
+import com.anir.sonora.core.network.AudioEndpointResolver
+import com.anir.sonora.core.network.MusicCatalog
+import com.anir.sonora.core.model.CatalogEntry
+import com.anir.sonora.report.ErrorReporter
 
 private const val BATCH_SIZE = 10
 private const val FROM_CURRENT = 4

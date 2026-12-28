@@ -1,4 +1,4 @@
-package dev.sonora.player.core.network
+package com.anir.sonora.core.network
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json

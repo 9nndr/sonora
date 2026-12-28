@@ -1,13 +1,13 @@
-package dev.sonora.player.core.storage
+package com.anir.sonora.core.storage
 
-import dev.sonora.player.core.model.ArtistSummary
-import dev.sonora.player.core.model.AudioQuality
-import dev.sonora.player.core.model.DownloadTarget
-import dev.sonora.player.core.model.CollectionSummary
-import dev.sonora.player.core.model.EqualizerProfile
-import dev.sonora.player.core.model.Track
-import dev.sonora.player.core.model.UserPlaylist
-import dev.sonora.player.core.model.VaultSnapshot
+import com.anir.sonora.core.model.ArtistSummary
+import com.anir.sonora.core.model.AudioQuality
+import com.anir.sonora.core.model.DownloadTarget
+import com.anir.sonora.core.model.CollectionSummary
+import com.anir.sonora.core.model.EqualizerProfile
+import com.anir.sonora.core.model.Track
+import com.anir.sonora.core.model.UserPlaylist
+import com.anir.sonora.core.model.VaultSnapshot
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

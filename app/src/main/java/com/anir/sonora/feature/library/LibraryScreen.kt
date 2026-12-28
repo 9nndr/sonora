@@ -1,6 +1,6 @@
-package dev.sonora.player.feature.library
+package com.anir.sonora.feature.library
 
-import dev.sonora.player.designsystem.LocalDockPadding
+import com.anir.sonora.designsystem.LocalDockPadding
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -33,24 +33,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.sonora.player.core.common.trackCountLabel
-import dev.sonora.player.designsystem.ActionPillButton
-import dev.sonora.player.designsystem.ArtworkImage
-import dev.sonora.player.designsystem.CollectionListRow
-import dev.sonora.player.designsystem.DownloadsTileCover
-import dev.sonora.player.designsystem.EmptyMessage
-import dev.sonora.player.designsystem.GlassIconButton
-import dev.sonora.player.designsystem.LikedTileCover
-import dev.sonora.player.designsystem.LocalContainer
-import dev.sonora.player.designsystem.PlaylistCollageCover
-import dev.sonora.player.designsystem.PlaylistNameDialog
-import dev.sonora.player.designsystem.RecentTileCover
-import dev.sonora.player.designsystem.SonoraIcons
-import dev.sonora.player.designsystem.SonoraPill
-import dev.sonora.player.designsystem.glassCard
-import dev.sonora.player.designsystem.sonoraPalette
-import dev.sonora.player.navigation.Destination
-import dev.sonora.player.navigation.LocalRouter
+import com.anir.sonora.core.common.trackCountLabel
+import com.anir.sonora.designsystem.ActionPillButton
+import com.anir.sonora.designsystem.ArtworkImage
+import com.anir.sonora.designsystem.CollectionListRow
+import com.anir.sonora.designsystem.DownloadsTileCover
+import com.anir.sonora.designsystem.EmptyMessage
+import com.anir.sonora.designsystem.GlassIconButton
+import com.anir.sonora.designsystem.LikedTileCover
+import com.anir.sonora.designsystem.LocalContainer
+import com.anir.sonora.designsystem.PlaylistCollageCover
+import com.anir.sonora.designsystem.PlaylistNameDialog
+import com.anir.sonora.designsystem.RecentTileCover
+import com.anir.sonora.designsystem.SonoraIcons
+import com.anir.sonora.designsystem.SonoraPill
+import com.anir.sonora.designsystem.glassCard
+import com.anir.sonora.designsystem.sonoraPalette
+import com.anir.sonora.navigation.Destination
+import com.anir.sonora.navigation.LocalRouter
 
 private enum class LibraryFilter(val label: String) {
     Playlists("Playlists"),

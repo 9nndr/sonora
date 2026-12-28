@@ -1,16 +1,16 @@
-package dev.sonora.player.core.storage
+package com.anir.sonora.core.storage
 
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
-import dev.sonora.player.core.common.isValidTrackId
-import dev.sonora.player.core.model.DownloadTarget
-import dev.sonora.player.core.model.Track
-import dev.sonora.player.core.network.AudioEndpointResolver
-import dev.sonora.player.core.network.RangeIgnoredException
-import dev.sonora.player.core.network.downloadInParallel
+import com.anir.sonora.core.common.isValidTrackId
+import com.anir.sonora.core.model.DownloadTarget
+import com.anir.sonora.core.model.Track
+import com.anir.sonora.core.network.AudioEndpointResolver
+import com.anir.sonora.core.network.RangeIgnoredException
+import com.anir.sonora.core.network.downloadInParallel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart

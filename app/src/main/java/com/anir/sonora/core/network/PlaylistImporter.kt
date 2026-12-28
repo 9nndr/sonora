@@ -1,7 +1,7 @@
-package dev.sonora.player.core.network
+package com.anir.sonora.core.network
 
-import dev.sonora.player.core.model.CatalogEntry
-import dev.sonora.player.core.model.Track
+import com.anir.sonora.core.model.CatalogEntry
+import com.anir.sonora.core.model.Track
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll

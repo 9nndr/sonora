@@ -1,12 +1,12 @@
-package dev.sonora.player.core.network
+package com.anir.sonora.core.network
 
 import com.grack.nanojson.JsonObject
-import dev.sonora.player.core.common.LruMemoryCache
-import dev.sonora.player.core.common.isValidTrackId
-import dev.sonora.player.core.model.AudioQuality
-import dev.sonora.player.core.model.selectByQuality
-import dev.sonora.player.core.model.Track
-import dev.sonora.player.core.network.MusicCatalog.toTrack
+import com.anir.sonora.core.common.LruMemoryCache
+import com.anir.sonora.core.common.isValidTrackId
+import com.anir.sonora.core.model.AudioQuality
+import com.anir.sonora.core.model.selectByQuality
+import com.anir.sonora.core.model.Track
+import com.anir.sonora.core.network.MusicCatalog.toTrack
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

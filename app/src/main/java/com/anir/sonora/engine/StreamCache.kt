@@ -1,4 +1,4 @@
-package dev.sonora.player.engine
+package com.anir.sonora.engine
 
 import android.content.Context
 import androidx.annotation.OptIn
@@ -7,7 +7,7 @@ import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.cache.ContentMetadata
 import androidx.media3.datasource.cache.NoOpCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
-import dev.sonora.player.core.model.Track
+import com.anir.sonora.core.model.Track
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json

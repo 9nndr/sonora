@@ -1,4 +1,4 @@
-package dev.sonora.player.feature.library
+package com.anir.sonora.feature.library
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,17 +33,17 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.sonora.player.designsystem.ActionPillButton
-import dev.sonora.player.designsystem.ArtworkImage
-import dev.sonora.player.designsystem.ConfirmPrompt
-import dev.sonora.player.designsystem.ConfirmationDialog
-import dev.sonora.player.designsystem.EmptyMessage
-import dev.sonora.player.designsystem.LocalContainer
-import dev.sonora.player.designsystem.LocalDockPadding
-import dev.sonora.player.designsystem.LocalEngine
-import dev.sonora.player.designsystem.SonoraHeader
-import dev.sonora.player.designsystem.sonoraPalette
-import dev.sonora.player.engine.StreamCache
+import com.anir.sonora.designsystem.ActionPillButton
+import com.anir.sonora.designsystem.ArtworkImage
+import com.anir.sonora.designsystem.ConfirmPrompt
+import com.anir.sonora.designsystem.ConfirmationDialog
+import com.anir.sonora.designsystem.EmptyMessage
+import com.anir.sonora.designsystem.LocalContainer
+import com.anir.sonora.designsystem.LocalDockPadding
+import com.anir.sonora.designsystem.LocalEngine
+import com.anir.sonora.designsystem.SonoraHeader
+import com.anir.sonora.designsystem.sonoraPalette
+import com.anir.sonora.engine.StreamCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

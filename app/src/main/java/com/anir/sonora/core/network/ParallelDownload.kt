@@ -1,4 +1,4 @@
-package dev.sonora.player.core.network
+package com.anir.sonora.core.network
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
