@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sonora_window_bg">#F8FAFC</color>
+    <color name="sonora_obsidian">#0B0F17</color>
+    <color name="sonora_cyan">#22D3EE</color>
+    <color name="sonora_violet">#8B5CF6</color>
+</resources>
