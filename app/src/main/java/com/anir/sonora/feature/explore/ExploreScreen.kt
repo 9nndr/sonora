@@ -334,7 +334,7 @@ private fun ExploreLanding(onSearch: (String) -> Unit, onGenre: (String) -> Unit
             }
             items(snapshot.searchHistory, key = { "hist-$it" }) { item ->
                 Row(
-                    Modifier.fillMaxWidth().clickable { onSearch(item) }.padding(start = 20.dp, end = 8.dp, vertical = 4.dp),
+                    Modifier.fillMaxWidth().clickable { onSearch(item) }.padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(SonoraIcons.History, null, tint = sonoraPalette.textSecondary, modifier = Modifier.size(18.dp))

@@ -138,6 +138,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                     }
                 }
             }
+            SettingLink("المطوّر", "أنير · تواصل معايا على تليجرام") { openUrl(context, "https://t.me/k9_9i") }
             if (BuildConfig.RELEASES_URL.isNotBlank()) {
                 SettingLink("صفحة التحديثات", "افتح صفحة التحديثات") { openUrl(context, BuildConfig.RELEASES_URL) }
             }

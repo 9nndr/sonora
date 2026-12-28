@@ -102,7 +102,7 @@ fun LibraryScreen() {
             })
         }
         snapshot.savedCollections.forEach { c ->
-            add(LibraryRowModel("c-${c.url}", c.title, "${if (c.isAlbum) "Album" else "Playlist"} • ${c.subtitle}", LibraryFilter.Albums, c.addedAt, { ArtworkImage(c.artworkUrl, 56.dp, placeholder = SonoraIcons.Album) }) {
+            add(LibraryRowModel("c-${c.url}", c.title, "${if (c.isAlbum) "ألبوم" else "قائمة"} • ${c.subtitle}", LibraryFilter.Albums, c.addedAt, { ArtworkImage(c.artworkUrl, 56.dp, placeholder = SonoraIcons.Album) }) {
                 router.push(Destination.Collection(c))
             })
         }
