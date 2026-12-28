@@ -1,5 +1,6 @@
 package com.anir.sonora.feature.library
 
+import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -18,7 +19,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -28,7 +31,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.anir.sonora.core.model.Track
 import com.anir.sonora.designsystem.ActionPillButton
+import com.anir.sonora.designsystem.ArtworkImage
 import com.anir.sonora.designsystem.LocalContainer
 import com.anir.sonora.designsystem.LocalEngine
 import com.anir.sonora.designsystem.SonoraHeader
@@ -36,11 +41,15 @@ import com.anir.sonora.designsystem.SonoraPill
 import com.anir.sonora.designsystem.sonoraPalette
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /** One row of the shipped radio list. */
-data class RadioSong(val artist: String, val title: String, val station: String)
+data class RadioSong(val artist: String, val title: String, val station: String) {
+    val key: String get() = "$station|$artist|$title"
+}
 
 data class RadioStation(val name: String, val songs: List<RadioSong>)
 
@@ -48,7 +57,7 @@ private object GtaRadioData {
     @Volatile
     private var cache: List<RadioStation>? = null
 
-    fun load(context: android.content.Context): List<RadioStation> {
+    fun load(context: Context): List<RadioStation> {
         cache?.let { return it }
         val raw = context.assets.open("gta_radio.json").bufferedReader().use { it.readText() }
         val root = JSONObject(raw)
@@ -70,8 +79,64 @@ private object GtaRadioData {
     }
 }
 
-private fun searchQuery(song: RadioSong): String =
-    if (song.artist.isBlank()) song.title else "${song.artist} ${song.title}"
+/**
+ * Covers for the radio list. Each cover is the artwork of the catalogue result the app already
+ * searches for that song, fetched only when a row is shown and kept on disk afterwards so a cover
+ * is never fetched twice. Nothing here blocks a row or playback: a row draws a neutral tile until
+ * its cover arrives.
+ */
+private object GtaCoverCache {
+    private const val FILE = "gta_covers.json"
+    private val gate = Semaphore(3)
+    private val mem = HashMap<String, String>()
+    private var loaded = false
+    private var dirty = 0
+
+    fun peek(key: String): String? = synchronized(mem) { mem[key] }
+
+    fun load(context: Context) {
+        if (loaded) return
+        loaded = true
+        runCatching {
+            val f = context.filesDir.resolve(FILE)
+            if (!f.exists()) return@runCatching
+            val json = JSONObject(f.readText())
+            val keys = json.keys()
+            synchronized(mem) {
+                while (keys.hasNext()) {
+                    val k = keys.next()
+                    mem[k] = json.getString(k)
+                }
+            }
+        }
+    }
+
+    suspend fun coverFor(context: Context, song: RadioSong, search: suspend (String) -> List<Track>): String? {
+        load(context)
+        peek(song.key)?.let { return it }
+        return gate.withPermit {
+            peek(song.key)?.let { return@withPermit it }
+            val query = if (song.artist.isBlank()) song.title else "${song.artist} ${song.title}"
+            val url = runCatching { search(query).firstOrNull()?.artworkUrl }.getOrNull()
+            if (!url.isNullOrBlank()) {
+                synchronized(mem) { mem[song.key] = url }
+                synchronized(this) {
+                    dirty++
+                    if (dirty % 10 == 0) persist(context)
+                }
+            }
+            url
+        }
+    }
+
+    fun persist(context: Context) {
+        runCatching {
+            val json = JSONObject()
+            synchronized(mem) { mem.forEach { (k, v) -> json.put(k, v) } }
+            context.filesDir.resolve(FILE).writeText(json.toString())
+        }
+    }
+}
 
 @Composable
 fun GtaRadioScreen(onBack: () -> Unit) {
@@ -85,21 +150,34 @@ fun GtaRadioScreen(onBack: () -> Unit) {
     var filter by remember { mutableStateOf<String?>(null) }
     var resolving by remember { mutableStateOf<String?>(null) }
     var queued by remember { mutableStateOf(0) }
+    val covers = remember { mutableStateMapOf<String, String>() }
+
+    LaunchedEffect(Unit) {
+        GtaCoverCache.load(context)
+        GtaCoverCache.persist(context)
+    }
 
     val shown = remember(stations, filter) {
         if (filter == null) all else stations.firstOrNull { it.name == filter }?.songs.orEmpty()
     }
 
-    suspend fun resolve(song: RadioSong): com.anir.sonora.core.model.Track? = withContext(Dispatchers.IO) {
-        runCatching {
-            val results = container.catalog.searchCombined(searchQuery(song))
-            results.tracks.firstOrNull()
-        }.getOrNull()
+    suspend fun resolve(song: RadioSong): Track? {
+        val track = GtaMatcher.resolve(context, container.catalog, song)
+        return track?.let { if (it.artworkUrl.isNullOrBlank()) it.copy(artworkUrl = covers[song.key] ?: GtaCoverCache.peek(song.key)) else it }
+    }
+
+    fun coverOf(song: RadioSong) {
+        if (covers.containsKey(song.key)) return
+        GtaCoverCache.peek(song.key)?.let { covers[song.key] = it; return }
+        scope.launch {
+            val url = GtaMatcher.coverFor(container.catalog, song)
+            if (!url.isNullOrBlank()) covers[song.key] = url
+        }
     }
 
     fun playOne(song: RadioSong) {
         if (resolving != null) return
-        resolving = song.title
+        resolving = song.key
         scope.launch {
             val track = resolve(song)
             resolving = null
@@ -132,6 +210,7 @@ fun GtaRadioScreen(onBack: () -> Unit) {
                 if (queued >= 40) break
             }
             resolving = null
+            GtaCoverCache.persist(context)
             if (!started) Toast.makeText(context, "مش لاقي أغاني في القسم ده", Toast.LENGTH_SHORT).show()
         }
     }
@@ -177,19 +256,26 @@ fun GtaRadioScreen(onBack: () -> Unit) {
         }
 
         LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
-            itemsIndexed(shown, key = { idx, song -> "${song.station}|${song.artist}|${song.title}|$idx" }) { idx, song ->
+            itemsIndexed(shown, key = { idx, song -> "${song.key}|$idx" }) { idx, song ->
+                LaunchedEffect(song.key) { coverOf(song) }
                 Row(
                     Modifier
                         .fillMaxWidth()
                         .clickable { playOne(song) }
-                        .padding(horizontal = 20.dp, vertical = 9.dp),
+                        .padding(horizontal = 20.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    ArtworkImage(
+                        url = covers[song.key] ?: GtaCoverCache.peek(song.key),
+                        sizeDp = 48.dp,
+                        modifier = Modifier.padding(end = 12.dp),
+                        corner = 8.dp,
+                    )
                     Text(
                         "${idx + 1}",
                         style = MaterialTheme.typography.labelMedium,
                         color = sonoraPalette.textSecondary,
-                        modifier = Modifier.padding(end = 12.dp),
+                        modifier = Modifier.padding(end = 10.dp),
                     )
                     Column(Modifier.weight(1f)) {
                         Text(
@@ -206,7 +292,7 @@ fun GtaRadioScreen(onBack: () -> Unit) {
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    if (resolving == song.title) {
+                    if (resolving == song.key) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(16.dp),
                             color = sonoraPalette.accent,

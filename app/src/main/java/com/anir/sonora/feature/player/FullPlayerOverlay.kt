@@ -397,7 +397,7 @@ fun FullPlayerOverlay(onCollapse: () -> Unit) {
                             }
                         }
                     }
-                    UtilityChip("SpatialBoost", active = spatialBoost, modifier = Modifier.weight(1f)) {
+                    UtilityChip("سبيشال بوست", active = spatialBoost, modifier = Modifier.weight(1f)) {
                         container.vault.updateEqualizer { it.copy(spatialBoost = !it.spatialBoost) }
                     }
                 }
