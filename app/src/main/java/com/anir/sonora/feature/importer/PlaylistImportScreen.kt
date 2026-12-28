@@ -259,7 +259,7 @@ fun PlaylistImportScreen(onBack: () -> Unit) {
                             if (tracks.isEmpty()) {
                                 Toast.makeText(context, "اختار أغنية واحدة على الأقل", Toast.LENGTH_SHORT).show()
                             } else {
-                                val id = container.vault.importPlaylist(vm.playlistName.ifBlank { "Imported playlist" }, tracks)
+                                val id = container.vault.importPlaylist(vm.playlistName.ifBlank { "قائمة مستوردة" }, tracks)
                                 vm.reset()
                                 onBack()
                                 router.push(Destination.LocalPlaylist(id))

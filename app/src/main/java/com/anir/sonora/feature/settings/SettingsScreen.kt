@@ -227,7 +227,7 @@ fun SettingsSectionScreen(section: SettingsSection, onBack: () -> Unit) {
             }
             SettingsSection.STORAGE -> {
                 SettingsCard("التخزين") {
-                    SettingLink("Offline downloads", "${snapshot.downloads.size} tracks • $downloadsMb MB") { router.push(Destination.Downloads) }
+                    SettingLink("تحميلات بدون إنترنت", "${snapshot.downloads.size} tracks • $downloadsMb MB") { router.push(Destination.Downloads) }
                 }
                 SettingsCard("السجل") {
                     SettingLink("مسح سجل الاستماع", "${snapshot.recentTracks.size} أغنية في السجل") {

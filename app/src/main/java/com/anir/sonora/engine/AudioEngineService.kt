@@ -247,7 +247,7 @@ class AudioEngineService : MediaSessionService() {
 
     private fun resolveDataSpec(spec: DataSpec): DataSpec {
         if (spec.uri.scheme != SONORA_URI_SCHEME) return spec
-        val trackId = spec.uri.lastPathSegment?.takeIf(::isValidTrackId) ?: throw IOException("Invalid track ID")
+        val trackId = spec.uri.lastPathSegment?.takeIf(::isValidTrackId) ?: throw IOException("معرّف الأغنية غلط")
 
         container.offlineManager.localUri(trackId)?.let { local ->
             return spec.buildUpon().setUri(local).build()

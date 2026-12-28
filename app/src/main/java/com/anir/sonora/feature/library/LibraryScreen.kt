@@ -86,7 +86,7 @@ fun LibraryScreen() {
 
     val pinned = buildList {
         if (filter == null || filter == LibraryFilter.Playlists) {
-            add(LibraryRowModel("liked", "Liked Songs", "Playlist • ${trackCountLabel(snapshot.liked.size)}", null, Long.MAX_VALUE, { LikedTileCover(56.dp) }) {
+            add(LibraryRowModel("liked", "الأغاني المفضلة", "Playlist • ${trackCountLabel(snapshot.liked.size)}", null, Long.MAX_VALUE, { LikedTileCover(56.dp) }) {
                 router.push(Destination.LikedTracks)
             })
             add(LibraryRowModel("gta", "ms gta vi", "832 أغنية من راديو GTA VI", null, Long.MAX_VALUE, { DownloadsTileCover(56.dp) }) {
@@ -104,7 +104,7 @@ fun LibraryScreen() {
             })
         }
         if (filter == null || filter == LibraryFilter.Downloaded) {
-            add(LibraryRowModel("downloads", "Downloads", trackCountLabel(snapshot.downloads.size), null, Long.MAX_VALUE, { DownloadsTileCover(56.dp) }) {
+            add(LibraryRowModel("downloads", "التحميلات", trackCountLabel(snapshot.downloads.size), null, Long.MAX_VALUE, { DownloadsTileCover(56.dp) }) {
                 router.push(Destination.Downloads)
             })
         }

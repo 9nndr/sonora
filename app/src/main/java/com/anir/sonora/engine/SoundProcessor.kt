@@ -45,7 +45,7 @@ class SoundProcessor {
                     maxMb = range[1].toInt(),
                 )
             }.onFailure { err ->
-                Log.w(TAG, "Hardware EQ unavailable on device", err)
+                Log.w(TAG, "إيكولايزر الجهاز مش متاح", err)
                 runCatching { engine.release() }
                 eq = null
             }.getOrNull()

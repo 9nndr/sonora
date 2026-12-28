@@ -134,7 +134,7 @@ fun Mp3ConverterScreen(onBack: () -> Unit) {
             }
             if (source != null) {
                 preview?.let { Image(it, "الغلاف", Modifier.size(160.dp)) }
-                ActionPillButton("Choose cover", primary = false) { pickCover.launch("image/*") }
+                ActionPillButton("اختار غلاف", primary = false) { pickCover.launch("image/*") }
                 OutlinedTextField(title, { title = it }, label = { Text("اسم الأغنية") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(artist, { artist = it }, label = { Text("فنان") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             }
