@@ -103,8 +103,9 @@ class EngineBridge(private val container: SonoraContainer) {
             mirror(player, timelineChanged = events.contains(Player.EVENT_TIMELINE_CHANGED))
 
         override fun onPlayerError(error: PlaybackException) {
-            val title = player.currentMediaItem?.mediaMetadata?.title
-            ErrorReporter.log("playback", "player error ${error.errorCodeName} on ${player.currentMediaItem?.mediaId}: ${error.message}", error)
+            val item = controller?.currentMediaItem
+            val title = item?.mediaMetadata?.title
+            ErrorReporter.log("playback", "player error ${error.errorCodeName} on ${item?.mediaId}: ${error.message}", error)
             errorMessage = if (title.isNullOrBlank()) {
                 "مش قادر أشغّل الأغنية دي — المصدر رفض التشغيل"
             } else {
