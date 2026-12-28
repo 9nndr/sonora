@@ -96,7 +96,13 @@ object ErrorReporter {
         appendLine("=== تقرير أخطاء سونورا ===")
         appendLine(deviceInfo(context))
         appendLine("=== آخر كراش ===")
-        appendLine(runCatching { crashFile(context).readText() }.getOrDefault("مفيش كراش مسجّل."))
+        val crashText = runCatching { crashFile(context).readText() }.getOrNull().orEmpty().trim()
+        if (crashText.isEmpty()) {
+            appendLine("مفيش كراش مسجّل.")
+        } else {
+            appendLine("آخر كراش محفوظ:")
+            appendLine(crashText)
+        }
         appendLine("=== الأحداث والأخطاء (الأحدث في الآخر) ===")
         appendLine(runCatching { eventsFile(context).readText().takeLast(30_000) }.getOrDefault("مفيش حاجة مسجّلة."))
     }.take(MAX_REPORT_CHARS)

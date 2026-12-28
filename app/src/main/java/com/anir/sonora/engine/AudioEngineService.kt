@@ -78,6 +78,8 @@ class AudioEngineService : MediaSessionService() {
     private var extendJob: Job? = null
     private val playedIds = LinkedHashSet<String>()
     private var consecutiveFailures = 0
+    private var endlessFailures = 0
+    @Volatile private var endlessCooldownUntil = 0L
     private var broadcastSessionId = C.AUDIO_SESSION_ID_UNSET
     private var queueEpoch = 0
     private var networkRetries = 0
@@ -518,6 +520,8 @@ class AudioEngineService : MediaSessionService() {
     /** Keeps songs queued ahead of the current one, retrying until new ones arrive. */
     private fun extendRadioIfNeeded() {
         if (!needsMoreTracks() || extendJob?.isActive == true) return
+        // A blocked catalogue must not be hammered: after a failure the next attempt waits.
+        if (System.currentTimeMillis() < endlessCooldownUntil) return
         extendJob = serviceScope.launch {
             var attempt = 0
             while (needsMoreTracks()) {
@@ -527,9 +531,21 @@ class AudioEngineService : MediaSessionService() {
                 val played = playedIds.toSet()
                 val snapshot = container.vault.snapshot.value
                 val fresh = withContext(Dispatchers.IO) {
-                    fetchEndlessTracks(snapshot, currentId, queued + played)
-                        // Everything found was heard already: allow repeats rather than stop.
-                        .ifEmpty { fetchEndlessTracks(snapshot, currentId, queued) }
+                    runCatching {
+                        fetchEndlessTracks(snapshot, currentId, queued + played)
+                            // Everything found was heard already: allow repeats rather than stop.
+                            .ifEmpty { fetchEndlessTracks(snapshot, currentId, queued) }
+                    }.getOrElse { error ->
+                        endlessFailures++
+                        ErrorReporter.log("endless", "fetch failed (${endlessFailures})", error)
+                        emptyList()
+                    }
+                }
+                if (fresh.isEmpty() && endlessFailures >= MAX_ENDLESS_FETCH_FAILURES) {
+                    // Give up quietly: the catalogue is unreachable, not the song.
+                    endlessCooldownUntil = System.currentTimeMillis() + ENDLESS_COOLDOWN_MS
+                    endlessFailures = 0
+                    break
                 }
                 if (epoch != queueEpoch) continue
                 if (fresh.isNotEmpty() && needsMoreTracks()) {
@@ -538,6 +554,11 @@ class AudioEngineService : MediaSessionService() {
                 }
                 delay((2_000L shl attempt.coerceAtMost(4)).coerceAtMost(30_000L))
                 attempt++
+                if (attempt > 6) {
+                    endlessCooldownUntil = System.currentTimeMillis() + ENDLESS_COOLDOWN_MS
+                    endlessFailures = 0
+                    break
+                }
             }
         }
     }
@@ -579,6 +600,8 @@ class AudioEngineService : MediaSessionService() {
         private const val MAX_NETWORK_RETRIES = 12
         private const val LOAD_RETRY_COUNT = 8
         private const val MAX_TRACK_RETRIES = 3
+        private const val MAX_ENDLESS_FETCH_FAILURES = 4
+        private const val ENDLESS_COOLDOWN_MS = 5 * 60_000L
         private const val RETRY_RESET_MS = 30_000L
         private const val STALL_TIMEOUT_MS = 30_000L
 
