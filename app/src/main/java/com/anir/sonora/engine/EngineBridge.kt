@@ -1,4 +1,4 @@
-package com.anir.sonora.engine
+package dev.sonora.player.engine
 
 import android.content.ComponentName
 import android.content.Context
@@ -13,9 +13,9 @@ import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
-import com.anir.sonora.core.model.AudioQuality
-import com.anir.sonora.core.model.Track
-import com.anir.sonora.di.SonoraContainer
+import dev.sonora.player.core.model.AudioQuality
+import dev.sonora.player.core.model.Track
+import dev.sonora.player.di.SonoraContainer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

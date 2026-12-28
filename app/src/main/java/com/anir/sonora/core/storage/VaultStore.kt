@@ -1,6 +1,6 @@
-package com.anir.sonora.core.storage
+package dev.sonora.player.core.storage
 
-import com.anir.sonora.core.model.VaultSnapshot
+import dev.sonora.player.core.model.VaultSnapshot
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.FileOutputStream

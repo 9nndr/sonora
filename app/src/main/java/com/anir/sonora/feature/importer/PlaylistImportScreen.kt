@@ -1,6 +1,6 @@
-package com.anir.sonora.feature.importer
+package dev.sonora.player.feature.importer
 
-import com.anir.sonora.designsystem.LocalDockPadding
+import dev.sonora.player.designsystem.LocalDockPadding
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -45,18 +45,18 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.anir.sonora.core.network.PlaylistImporter
-import com.anir.sonora.designsystem.ActionPillButton
-import com.anir.sonora.designsystem.ArtworkImage
-import com.anir.sonora.designsystem.LevelMeterBar
-import com.anir.sonora.designsystem.LoadingIndicator
-import com.anir.sonora.designsystem.LocalContainer
-import com.anir.sonora.designsystem.SonoraHeader
-import com.anir.sonora.designsystem.ValueBadge
-import com.anir.sonora.designsystem.glassCard
-import com.anir.sonora.designsystem.sonoraPalette
-import com.anir.sonora.navigation.Destination
-import com.anir.sonora.navigation.LocalRouter
+import dev.sonora.player.core.network.PlaylistImporter
+import dev.sonora.player.designsystem.ActionPillButton
+import dev.sonora.player.designsystem.ArtworkImage
+import dev.sonora.player.designsystem.LevelMeterBar
+import dev.sonora.player.designsystem.LoadingIndicator
+import dev.sonora.player.designsystem.LocalContainer
+import dev.sonora.player.designsystem.SonoraHeader
+import dev.sonora.player.designsystem.ValueBadge
+import dev.sonora.player.designsystem.glassCard
+import dev.sonora.player.designsystem.sonoraPalette
+import dev.sonora.player.navigation.Destination
+import dev.sonora.player.navigation.LocalRouter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -173,7 +173,7 @@ fun PlaylistImportScreen(onBack: () -> Unit) {
                 vm.error?.let { Text(it, color = sonoraPalette.danger, style = MaterialTheme.typography.bodyMedium) }
 
                 ImportSectionCard("From a CSV or text file") {
-                    Text("اختار ملف CSV من (TuneMyMusic أو Soundiiz أو Exportify) أو قائمة نص عادية \"أغنية - فنان\" كل سطر.", style = MaterialTheme.typography.bodyMedium, color = sonoraPalette.textSecondary)
+                    Text("Choose a CSV export (TuneMyMusic, Soundiiz, Exportify) or a plain text list with \"Song - Artist\" per line.", style = MaterialTheme.typography.bodyMedium, color = sonoraPalette.textSecondary)
                     ActionPillButton("Choose file", Modifier.fillMaxWidth()) {
                         filePicker.launch(arrayOf("text/*", "application/csv", "application/octet-stream"))
                     }
@@ -207,7 +207,7 @@ fun PlaylistImportScreen(onBack: () -> Unit) {
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                                 if (unsureCount > 0) {
-                                    Text("$unsureCount متعلّمين \"راجع\" وممكن يكونوا نسخة تانية.", style = MaterialTheme.typography.bodySmall, color = sonoraPalette.textSecondary)
+                                    Text("$unsureCount marked \"check\" might be a different version.", style = MaterialTheme.typography.bodySmall, color = sonoraPalette.textSecondary)
                                 }
                             }
                         }
@@ -232,9 +232,9 @@ fun PlaylistImportScreen(onBack: () -> Unit) {
                                     )
                                     Text(
                                         when {
-                                            track == null -> "مش موجودة • ${item.source.artist}"
+                                            track == null -> "Not found • ${item.source.artist}"
                                             item.highConfidence -> track.artist
-                                            else -> "راجع: ${track.artist} (المطلوب ${item.source.title})"
+                                            else -> "Check: ${track.artist} (wanted ${item.source.title})"
                                         },
                                         style = MaterialTheme.typography.bodySmall,
                                         color = if (track != null && !item.highConfidence) sonoraPalette.accentText else sonoraPalette.textSecondary,

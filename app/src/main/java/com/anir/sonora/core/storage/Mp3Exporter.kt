@@ -1,11 +1,11 @@
-package com.anir.sonora.core.storage
+package dev.sonora.player.core.storage
 
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
-import com.anir.sonora.core.common.safeFileName
-import com.anir.sonora.core.media.Mp3Converter
+import dev.sonora.player.core.common.safeFileName
+import dev.sonora.player.core.media.Mp3Converter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

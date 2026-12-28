@@ -1,4 +1,4 @@
-package com.anir.sonora.core.storage
+package dev.sonora.player.core.storage
 
 import android.content.ContentValues
 import android.content.Context

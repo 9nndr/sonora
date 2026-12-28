@@ -1,6 +1,6 @@
-package com.anir.sonora.feature.settings
+package dev.sonora.player.feature.settings
 
-import com.anir.sonora.designsystem.LocalDockPadding
+import dev.sonora.player.designsystem.LocalDockPadding
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -44,27 +44,27 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.anir.sonora.BuildConfig
-import com.anir.sonora.core.model.AudioQuality
-import com.anir.sonora.core.model.DownloadTarget
-import com.anir.sonora.core.model.MP3_BITRATES_KBPS
-import com.anir.sonora.core.network.ReleaseChecker
-import com.anir.sonora.designsystem.ChoiceRow
-import com.anir.sonora.designsystem.rememberMusicWriteAccess
-import com.anir.sonora.designsystem.ConfirmPrompt
-import com.anir.sonora.designsystem.ConfirmationDialog
-import com.anir.sonora.designsystem.LocalContainer
-import com.anir.sonora.designsystem.LocalEngine
-import com.anir.sonora.designsystem.SettingsCard
-import com.anir.sonora.designsystem.SonoraHeader
-import com.anir.sonora.designsystem.ValueBadge
-import com.anir.sonora.designsystem.glassCard
-import com.anir.sonora.engine.StreamCache
-import com.anir.sonora.designsystem.sonoraPalette
-import com.anir.sonora.navigation.Destination
-import com.anir.sonora.navigation.LocalRouter
-import com.anir.sonora.navigation.SettingsSection
-import com.anir.sonora.report.ReportActivity
+import dev.sonora.player.BuildConfig
+import dev.sonora.player.core.model.AudioQuality
+import dev.sonora.player.core.model.DownloadTarget
+import dev.sonora.player.core.model.MP3_BITRATES_KBPS
+import dev.sonora.player.core.network.ReleaseChecker
+import dev.sonora.player.designsystem.ChoiceRow
+import dev.sonora.player.designsystem.rememberMusicWriteAccess
+import dev.sonora.player.designsystem.ConfirmPrompt
+import dev.sonora.player.designsystem.ConfirmationDialog
+import dev.sonora.player.designsystem.LocalContainer
+import dev.sonora.player.designsystem.LocalEngine
+import dev.sonora.player.designsystem.SettingsCard
+import dev.sonora.player.designsystem.SonoraHeader
+import dev.sonora.player.designsystem.ValueBadge
+import dev.sonora.player.designsystem.glassCard
+import dev.sonora.player.engine.StreamCache
+import dev.sonora.player.designsystem.sonoraPalette
+import dev.sonora.player.navigation.Destination
+import dev.sonora.player.navigation.LocalRouter
+import dev.sonora.player.navigation.SettingsSection
+import dev.sonora.player.report.ReportActivity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -251,7 +251,6 @@ fun SettingsSectionScreen(section: SettingsSection, onBack: () -> Unit) {
             }
             SettingsSection.ABOUT -> {
                 SettingsCard("التحديثات") {
-                    SettingLink("المطوّر", "أنير · تواصل معايا على تليجرام") { openUrl(context, "https://t.me/k9_9i") }
                     SettingLink(
                         title = "الإصدار",
                         subtitle = if (checkingUpdate) "بيتحقق من التحديثات…" else "دوس للتحقق من التحديثات",

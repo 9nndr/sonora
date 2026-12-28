@@ -1,4 +1,4 @@
-package com.anir.sonora.report
+package dev.sonora.player.report
 
 import android.app.ActivityManager
 import android.content.Context
@@ -126,7 +126,7 @@ object ErrorReporter {
             context.getSystemService(ActivityManager::class.java).getMemoryInfo(memory)
             appendLine("RAM free: ${memory.availMem / MB} of ${memory.totalMem / MB} MB (low: ${memory.lowMemory})")
             val runtime = Runtime.getRuntime()
-            appendLine("ذاكرة التطبيق: ${(runtime.totalMemory() - runtime.freeMemory()) / MB} of ${runtime.maxMemory() / MB} MB")
+            appendLine("App heap: ${(runtime.totalMemory() - runtime.freeMemory()) / MB} of ${runtime.maxMemory() / MB} MB")
             appendLine("Storage free: ${StatFs(context.filesDir.path).availableBytes / MB} MB")
         }
         runCatching {

@@ -1,4 +1,4 @@
-package com.anir.sonora.core.network
+package dev.sonora.player.core.network
 
 import okhttp3.OkHttpClient
 import okhttp3.RequestBody.Companion.toRequestBody

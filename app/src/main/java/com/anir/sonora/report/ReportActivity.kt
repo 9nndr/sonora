@@ -1,4 +1,4 @@
-package com.anir.sonora.report
+package dev.sonora.player.report
 
 import android.app.Activity
 import android.app.AlertDialog

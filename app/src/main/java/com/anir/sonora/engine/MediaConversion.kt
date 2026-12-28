@@ -1,11 +1,11 @@
-package com.anir.sonora.engine
+package dev.sonora.player.engine
 
 import android.net.Uri
 import android.os.Bundle
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
-import com.anir.sonora.core.common.LruMemoryCache
-import com.anir.sonora.core.model.Track
+import dev.sonora.player.core.common.LruMemoryCache
+import dev.sonora.player.core.model.Track
 
 const val SONORA_URI_SCHEME = "sonora"
 private const val KEY_DURATION_SEC = "duration_sec"

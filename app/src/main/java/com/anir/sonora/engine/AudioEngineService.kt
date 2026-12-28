@@ -1,4 +1,4 @@
-package com.anir.sonora.engine
+package dev.sonora.player.engine
 
 import android.app.PendingIntent
 import android.content.Context
@@ -33,12 +33,12 @@ import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
-import com.anir.sonora.MainActivity
-import com.anir.sonora.R
-import com.anir.sonora.SonoraApplication
-import com.anir.sonora.core.common.isValidTrackId
-import com.anir.sonora.core.model.Track
-import com.anir.sonora.report.ErrorReporter
+import dev.sonora.player.MainActivity
+import dev.sonora.player.R
+import dev.sonora.player.SonoraApplication
+import dev.sonora.player.core.common.isValidTrackId
+import dev.sonora.player.core.model.Track
+import dev.sonora.player.report.ErrorReporter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -157,15 +157,15 @@ class AudioEngineService : MediaSessionService() {
         session.setCustomLayout(
             listOf(
                 notificationButton(
-                    if (liked) "شيل الإعجاب" else "إعجاب",
+                    if (liked) "Unlike" else "Like",
                     if (liked) R.drawable.ic_action_liked else R.drawable.ic_action_like,
                     ACTION_LIKE,
                 ),
                 notificationButton(
                     when {
-                        downloaded -> "محمّل"
-                        downloading -> "بيتحمّل"
-                        else -> "تحميل"
+                        downloaded -> "Downloaded"
+                        downloading -> "Downloading"
+                        else -> "Download"
                     },
                     when {
                         downloaded -> R.drawable.ic_action_downloaded
@@ -542,8 +542,8 @@ class AudioEngineService : MediaSessionService() {
 
     companion object {
         private val POST_PAYLOAD = byteArrayOf(0x78, 0)
-        private const val ACTION_LIKE = "com.anir.sonora.LIKE"
-        private const val ACTION_DOWNLOAD = "com.anir.sonora.DOWNLOAD"
+        private const val ACTION_LIKE = "dev.sonora.player.LIKE"
+        private const val ACTION_DOWNLOAD = "dev.sonora.player.DOWNLOAD"
         private const val TRACKS_AHEAD = 3
         private const val PLAYED_MEMORY = 500
         private const val MAX_ENDLESS_ERRORS = 15

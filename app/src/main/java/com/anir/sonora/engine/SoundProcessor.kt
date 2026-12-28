@@ -1,11 +1,11 @@
-package com.anir.sonora.engine
+package dev.sonora.player.engine
 
 import android.media.audiofx.BassBoost
 import android.media.audiofx.Equalizer
 import android.media.audiofx.LoudnessEnhancer
 import android.media.audiofx.Virtualizer
 import android.util.Log
-import com.anir.sonora.core.model.EqualizerProfile
+import dev.sonora.player.core.model.EqualizerProfile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.math.ln

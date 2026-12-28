@@ -1,11 +1,11 @@
-package com.anir.sonora.core.network
+package dev.sonora.player.core.network
 
-import com.anir.sonora.core.common.AiMusicFilter
-import com.anir.sonora.core.common.isValidTrackId
-import com.anir.sonora.core.model.ArtistSummary
-import com.anir.sonora.core.model.CatalogEntry
-import com.anir.sonora.core.model.CollectionSummary
-import com.anir.sonora.core.model.Track
+import dev.sonora.player.core.common.AiMusicFilter
+import dev.sonora.player.core.common.isValidTrackId
+import dev.sonora.player.core.model.ArtistSummary
+import dev.sonora.player.core.model.CatalogEntry
+import dev.sonora.player.core.model.CollectionSummary
+import dev.sonora.player.core.model.Track
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope

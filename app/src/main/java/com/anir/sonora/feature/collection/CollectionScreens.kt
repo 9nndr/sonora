@@ -1,4 +1,4 @@
-package com.anir.sonora.feature.collection
+package dev.sonora.player.feature.collection
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -22,34 +22,34 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.anir.sonora.core.common.formatTotalDuration
-import com.anir.sonora.core.common.trackCountLabel
-import com.anir.sonora.core.model.ArtistSummary
-import com.anir.sonora.core.model.CollectionSummary
-import com.anir.sonora.core.model.Track
-import com.anir.sonora.core.network.MusicCatalog
-import com.anir.sonora.designsystem.ArtworkImage
-import com.anir.sonora.designsystem.CollectionHeroHeader
-import com.anir.sonora.designsystem.ConfirmPrompt
-import com.anir.sonora.designsystem.ConfirmationDialog
-import com.anir.sonora.designsystem.DetailScaffold
-import com.anir.sonora.designsystem.DownloadAllIconButton
-import com.anir.sonora.designsystem.DownloadsTileCover
-import com.anir.sonora.designsystem.EmptyMessage
-import com.anir.sonora.designsystem.ErrorPanel
-import com.anir.sonora.designsystem.GlassIconButton
-import com.anir.sonora.designsystem.LikedTileCover
-import com.anir.sonora.designsystem.LoadingIndicator
-import com.anir.sonora.designsystem.LocalContainer
-import com.anir.sonora.designsystem.LocalEngine
-import com.anir.sonora.designsystem.PlaylistCollageCover
-import com.anir.sonora.designsystem.PlaylistNameDialog
-import com.anir.sonora.designsystem.SonoraIcons
-import com.anir.sonora.designsystem.TrackRow
-import com.anir.sonora.designsystem.rememberArtworkAccent
-import com.anir.sonora.designsystem.sonoraPalette
-import com.anir.sonora.navigation.Destination
-import com.anir.sonora.navigation.LocalRouter
+import dev.sonora.player.core.common.formatTotalDuration
+import dev.sonora.player.core.common.trackCountLabel
+import dev.sonora.player.core.model.ArtistSummary
+import dev.sonora.player.core.model.CollectionSummary
+import dev.sonora.player.core.model.Track
+import dev.sonora.player.core.network.MusicCatalog
+import dev.sonora.player.designsystem.ArtworkImage
+import dev.sonora.player.designsystem.CollectionHeroHeader
+import dev.sonora.player.designsystem.ConfirmPrompt
+import dev.sonora.player.designsystem.ConfirmationDialog
+import dev.sonora.player.designsystem.DetailScaffold
+import dev.sonora.player.designsystem.DownloadAllIconButton
+import dev.sonora.player.designsystem.DownloadsTileCover
+import dev.sonora.player.designsystem.EmptyMessage
+import dev.sonora.player.designsystem.ErrorPanel
+import dev.sonora.player.designsystem.GlassIconButton
+import dev.sonora.player.designsystem.LikedTileCover
+import dev.sonora.player.designsystem.LoadingIndicator
+import dev.sonora.player.designsystem.LocalContainer
+import dev.sonora.player.designsystem.LocalEngine
+import dev.sonora.player.designsystem.PlaylistCollageCover
+import dev.sonora.player.designsystem.PlaylistNameDialog
+import dev.sonora.player.designsystem.SonoraIcons
+import dev.sonora.player.designsystem.TrackRow
+import dev.sonora.player.designsystem.rememberArtworkAccent
+import dev.sonora.player.designsystem.sonoraPalette
+import dev.sonora.player.navigation.Destination
+import dev.sonora.player.navigation.LocalRouter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -246,7 +246,7 @@ fun LocalPlaylistScreen(playlistId: String, onBack: () -> Unit) {
             CollectionHeroHeader(
                 title = playlist.name,
                 subtitle = "",
-                meta = "قائمة • ${metaSummary(tracks)}",
+                meta = "Playlist • ${metaSummary(tracks)}",
                 tint = rememberArtworkAccent(tracks.firstOrNull()?.artworkUrl),
                 artwork = { PlaylistCollageCover(tracks, 200.dp, corner = 24.dp) },
                 playEnabled = tracks.isNotEmpty(),
@@ -256,8 +256,8 @@ fun LocalPlaylistScreen(playlistId: String, onBack: () -> Unit) {
                     GlassIconButton(Icons.Default.Edit, "Rename", size = 48.dp) { showRename = true }
                     GlassIconButton(Icons.Default.Delete, "Delete", size = 48.dp, tint = sonoraPalette.danger) {
                         promptDelete = ConfirmPrompt(
-                            "أحذف \"${playlist.name}\"?",
-                            "هيشيل القائمة و${tracks.size} أغنية من مكتبتك.",
+                            "Delete \"${playlist.name}\"?",
+                            "This removes the playlist and its ${tracks.size} tracks from your library.",
                             "حذف",
                         ) { container.vault.deletePlaylist(playlistId) }
                     }
