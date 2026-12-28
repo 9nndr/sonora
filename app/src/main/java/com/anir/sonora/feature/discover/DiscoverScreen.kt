@@ -1,6 +1,7 @@
 package com.anir.sonora.feature.discover
 
 import com.anir.sonora.designsystem.LocalDockPadding
+import com.anir.sonora.designsystem.pullDownToRefresh
 import android.app.Application
 import android.content.Context
 import androidx.compose.animation.core.tween
@@ -216,7 +217,10 @@ fun DiscoverScreen(vm: DiscoverViewModel) {
 
     LaunchedEffect(Unit) { vm.loadFeed(snapshot) }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp + LocalDockPadding.current)) {
+    LazyColumn(
+        Modifier.fillMaxSize().pullDownToRefresh { vm.loadFeed(snapshot, force = true) },
+        contentPadding = PaddingValues(bottom = 16.dp + LocalDockPadding.current),
+    ) {
         item(key = "header") {
             Row(
                 Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 14.dp),
@@ -226,8 +230,6 @@ fun DiscoverScreen(vm: DiscoverViewModel) {
                     Text("سونورا", style = MaterialTheme.typography.labelSmall, color = sonoraPalette.accentText)
                     Text("الرئيسية", style = MaterialTheme.typography.displaySmall)
                 }
-                GlassIconButton(Icons.Default.Refresh, "عشوائي في الرئيسية") { vm.loadFeed(snapshot, force = true) }
-                Spacer(Modifier.width(8.dp))
                 GlassIconButton(Icons.Default.Settings, "الإعدادات") { router.push(Destination.Settings) }
             }
         }

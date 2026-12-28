@@ -51,6 +51,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -188,6 +192,19 @@ fun SonoraShell(container: SonoraContainer, engine: EngineBridge) {
                     .fillMaxSize()
                     .statusBarsPadding()
                     .navigationBarsPadding()
+                    // Scrolling down tucks the bar away and lets the mini player drop to the bottom
+                    // edge; scrolling up brings it back. Driven by the content, so it works on every
+                    // screen and reverses mid-scroll.
+                    .nestedScroll(remember {
+                        object : NestedScrollConnection {
+                            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                                if (source == NestedScrollSource.UserInput && consumed.y != 0f) {
+                                    if (consumed.y > 2f) navHidden = true else if (consumed.y < -2f) navHidden = false
+                                }
+                                return Offset.Zero
+                            }
+                        }
+                    })
             ) {
                 when (val dest = router.current) {
                     null -> when (router.activeTab) {

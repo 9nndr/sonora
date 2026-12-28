@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.CircularProgressIndicator
@@ -76,6 +78,21 @@ private object GtaRadioData {
         }
         cache = out
         return out
+    }
+
+    /** The "most famous" ranking shipped with the data: his picks first, then the rest. */
+    fun loadTop(context: Context): List<RadioSong> {
+        runCatching {
+            val raw = context.assets.open("gta_radio.json").bufferedReader().use { it.readText() }
+            val arr = JSONObject(raw).optJSONArray("top") ?: return emptyList()
+            val out = ArrayList<RadioSong>(arr.length())
+            for (i in 0 until arr.length()) {
+                val o = arr.getJSONObject(i)
+                out.add(RadioSong(o.optString("artist"), o.optString("title"), o.optString("station")))
+            }
+            return out
+        }
+        return emptyList()
     }
 }
 
@@ -147,6 +164,8 @@ fun GtaRadioScreen(onBack: () -> Unit) {
 
     val stations = remember { GtaRadioData.load(context) }
     val all = remember(stations) { stations.flatMap { it.songs } }
+    val top = remember { GtaRadioData.loadTop(context) }
+    var topOnly by remember { mutableStateOf(false) }
     var filter by remember { mutableStateOf<String?>(null) }
     var resolving by remember { mutableStateOf<String?>(null) }
     var queued by remember { mutableStateOf(0) }
@@ -157,8 +176,12 @@ fun GtaRadioScreen(onBack: () -> Unit) {
         GtaCoverCache.persist(context)
     }
 
-    val shown = remember(stations, filter) {
-        if (filter == null) all else stations.firstOrNull { it.name == filter }?.songs.orEmpty()
+    val shown = remember(stations, filter, topOnly, top) {
+        when {
+            topOnly -> top
+            filter == null -> all
+            else -> stations.firstOrNull { it.name == filter }?.songs.orEmpty()
+        }
     }
 
     suspend fun resolve(song: RadioSong): Track? {
@@ -243,13 +266,60 @@ fun GtaRadioScreen(onBack: () -> Unit) {
         }
 
         Row(
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                "الأشهر",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+            )
+            ActionPillButton(if (topOnly) "رجوع للكل" else "شوف الكل") {
+                topOnly = !topOnly
+                filter = null
+            }
+        }
+
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            itemsIndexed(top) { idx, song ->
+                LaunchedEffect(song.key) { coverOf(song) }
+                Column(
+                    Modifier.width(132.dp).clickable { playOne(song) },
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    ArtworkImage(
+                        url = covers[song.key] ?: GtaCoverCache.peek(song.key),
+                        sizeDp = 132.dp,
+                        corner = 12.dp,
+                    )
+                    Text(
+                        song.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        song.artist,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = sonoraPalette.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+
+        Row(
             Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            SonoraPill("الكل", selected = filter == null) { filter = null }
+            SonoraPill("الكل", selected = filter == null && !topOnly) { filter = null; topOnly = false }
             stations.forEach { st ->
                 SonoraPill(st.name, selected = filter == st.name) { filter = st.name }
             }
