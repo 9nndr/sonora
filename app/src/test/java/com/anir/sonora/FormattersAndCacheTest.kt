@@ -32,7 +32,7 @@ class FormattersAndCacheTest {
         assertEquals("", formatTimecode(-1))
         assertEquals("1.5K", formatCompactCount(1500))
         assertEquals("2M", formatCompactCount(2_000_000))
-        assertEquals("5 min", formatTotalDuration(listOf(Track("1", "A", "B", 180), Track("2", "C", "D", 120))))
+        assertEquals("5 د", formatTotalDuration(listOf(Track("1", "A", "B", 180), Track("2", "C", "D", 120))))
     }
 
     @Test
