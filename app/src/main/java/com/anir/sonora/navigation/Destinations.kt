@@ -30,6 +30,7 @@ sealed interface Destination {
     @Serializable data object History : Destination
     @Serializable data object Downloads : Destination
     @Serializable data object CachedSongs : Destination
+    @Serializable data object GtaRadio : Destination
     @Serializable data object Settings : Destination
     @Serializable data class SettingsPage(val section: SettingsSection) : Destination
     @Serializable data object SoundStudio : Destination

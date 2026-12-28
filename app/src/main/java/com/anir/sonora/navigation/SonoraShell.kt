@@ -88,6 +88,7 @@ import com.anir.sonora.feature.explore.ExploreViewModel
 import com.anir.sonora.feature.explore.GenreBrowseScreen
 import com.anir.sonora.feature.importer.PlaylistImportScreen
 import com.anir.sonora.feature.library.CachedSongsScreen
+import com.anir.sonora.feature.library.GtaRadioScreen
 import com.anir.sonora.feature.library.LibraryScreen
 import com.anir.sonora.feature.player.FloatingMiniPlayer
 import com.anir.sonora.feature.player.FullPlayerOverlay
@@ -198,6 +199,7 @@ fun SonoraShell(container: SonoraContainer, engine: EngineBridge) {
                     Destination.History -> HistoryScreen(onBack = router::pop)
                     Destination.Downloads -> DownloadsScreen(onBack = router::pop)
                     Destination.CachedSongs -> CachedSongsScreen(onBack = router::pop)
+                    Destination.GtaRadio -> GtaRadioScreen(onBack = router::pop)
                     Destination.Settings -> SettingsScreen(onBack = router::pop)
                     is Destination.SettingsPage -> SettingsSectionScreen(dest.section, onBack = router::pop)
                     Destination.SoundStudio -> SoundStudioScreen(onBack = router::pop)

@@ -53,15 +53,15 @@ import com.anir.sonora.navigation.Destination
 import com.anir.sonora.navigation.LocalRouter
 
 private enum class LibraryFilter(val label: String) {
-    Playlists("Playlists"),
-    Albums("Albums"),
-    Artists("Artists"),
-    Downloaded("Downloaded"),
+    Playlists("قوائم التشغيل"),
+    Albums("ألبومات"),
+    Artists("فنانين"),
+    Downloaded("المحمّل"),
 }
 
 private enum class SortOrder(val label: String) {
-    Recent("Recently added"),
-    Alphabetical("A – Z"),
+    Recent("أضيف حديثًا"),
+    Alphabetical("أ – ي"),
 }
 
 private data class LibraryRowModel(
@@ -88,6 +88,9 @@ fun LibraryScreen() {
         if (filter == null || filter == LibraryFilter.Playlists) {
             add(LibraryRowModel("liked", "Liked Songs", "Playlist • ${trackCountLabel(snapshot.liked.size)}", null, Long.MAX_VALUE, { LikedTileCover(56.dp) }) {
                 router.push(Destination.LikedTracks)
+            })
+            add(LibraryRowModel("gta", "ms gta vi", "832 أغنية من راديو GTA VI", null, Long.MAX_VALUE, { DownloadsTileCover(56.dp) }) {
+                router.push(Destination.GtaRadio)
             })
         }
         if (filter == null || filter == LibraryFilter.Downloaded) {
