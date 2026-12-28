@@ -157,15 +157,15 @@ class AudioEngineService : MediaSessionService() {
         session.setCustomLayout(
             listOf(
                 notificationButton(
-                    if (liked) "Unlike" else "Like",
+                    if (liked) "شيل الإعجاب" else "إعجاب",
                     if (liked) R.drawable.ic_action_liked else R.drawable.ic_action_like,
                     ACTION_LIKE,
                 ),
                 notificationButton(
                     when {
-                        downloaded -> "Downloaded"
-                        downloading -> "Downloading"
-                        else -> "Download"
+                        downloaded -> "محمّل"
+                        downloading -> "بيتحمّل"
+                        else -> "تحميل"
                     },
                     when {
                         downloaded -> R.drawable.ic_action_downloaded
@@ -248,7 +248,7 @@ class AudioEngineService : MediaSessionService() {
         } catch (e: IOException) {
             throw e
         } catch (e: Exception) {
-            throw IOException("Failed resolving audio stream for $trackId", e)
+            throw IOException("مش قادر أجيب مسار الصوت لـ $trackId", e)
         }
 
         return spec.buildUpon()

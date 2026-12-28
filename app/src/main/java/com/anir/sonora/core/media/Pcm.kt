@@ -11,12 +11,12 @@ class PcmAdapter(private val encoding: Int, private val channels: Int) {
         ENCODING_16BIT -> 2
         ENCODING_24BIT -> 3
         ENCODING_32BIT, ENCODING_FLOAT -> 4
-        else -> throw IllegalArgumentException("Unsupported PCM encoding $encoding")
+        else -> throw IllegalArgumentException("ترميز PCM مش مدعوم $encoding")
     }
     private var carry = ByteArray(0)
 
     init {
-        require(channels in 1..8) { "Unsupported channel count $channels" }
+        require(channels in 1..8) { "عدد القنوات مش مدعوم $channels" }
     }
 
     fun convert(chunk: ByteArray): ShortArray {

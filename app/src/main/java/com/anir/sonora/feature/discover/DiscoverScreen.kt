@@ -88,14 +88,14 @@ private val DEFAULT_ARTISTS = listOf(
 )
 
 private val MOODS = listOf(
-    "Workout" to "أغاني حماسية للتمرين",
-    "Energy" to "أغاني تحفيزية",
-    "Relax" to "أغاني هادية للاسترخاء",
-    "Party" to "أغاني أفراح",
-    "Commute" to "أغاني للسفر والطريق",
-    "Romance" to "أغاني رومانسية",
-    "Shaabi" to "مهرجانات وشعبي",
-    "Tarab" to "أغاني طرب",
+    "تمرين" to "أغاني حماسية للتمرين",
+    "طاقة" to "أغاني تحفيزية",
+    "استرخاء" to "أغاني هادية للاسترخاء",
+    "حفلة" to "أغاني أفراح",
+    "الطريق" to "أغاني للسفر والطريق",
+    "رومانسي" to "أغاني رومانسية",
+    "شعبي" to "مهرجانات وشعبي",
+    "طرب" to "أغاني طرب",
 )
 
 class ArtistMix(val artist: String, val tracks: List<Track>)
@@ -226,9 +226,9 @@ fun DiscoverScreen(vm: DiscoverViewModel) {
                     Text("سونورا", style = MaterialTheme.typography.labelSmall, color = sonoraPalette.accentText)
                     Text("الرئيسية", style = MaterialTheme.typography.displaySmall)
                 }
-                GlassIconButton(Icons.Default.Refresh, "Shuffle the home page") { vm.loadFeed(snapshot, force = true) }
+                GlassIconButton(Icons.Default.Refresh, "عشوائي في الرئيسية") { vm.loadFeed(snapshot, force = true) }
                 Spacer(Modifier.width(8.dp))
-                GlassIconButton(Icons.Default.Settings, "Settings") { router.push(Destination.Settings) }
+                GlassIconButton(Icons.Default.Settings, "الإعدادات") { router.push(Destination.Settings) }
             }
         }
 
@@ -277,7 +277,7 @@ fun DiscoverScreen(vm: DiscoverViewModel) {
 
         vm.mixes.forEach { mix ->
             item(key = "mixTitle-${mix.artist}") {
-                SectionHeading("${mix.artist} Mix", "شغّل الكل") { engine.playTracks(mix.tracks) }
+                SectionHeading("ميكس ${mix.artist}", "شغّل الكل") { engine.playTracks(mix.tracks) }
             }
             item(key = "mix-${mix.artist}") {
                 LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

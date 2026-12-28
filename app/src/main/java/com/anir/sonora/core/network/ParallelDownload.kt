@@ -14,7 +14,7 @@ import java.nio.ByteBuffer
 import java.util.concurrent.atomic.AtomicLong
 
 /** The server answered a range request with the whole body, so the caller must download sequentially. */
-class RangeIgnoredException : IOException("Server ignored the Range header")
+class RangeIgnoredException : IOException("السيرفر تجاهل هيدر Range")
 
 /**
  * Fetches a file of known size as ranges over several connections at once. A dropped range resumes
@@ -53,7 +53,7 @@ suspend fun downloadInParallel(
                                     while (position <= end) {
                                         ensureActive()
                                         val read = input.read(buffer, 0, minOf(buffer.size.toLong(), end - position + 1).toInt())
-                                        if (read < 0) throw IOException("Range ended early")
+                                        if (read < 0) throw IOException("النطاق خلص بدري")
                                         val bytes = ByteBuffer.wrap(buffer, 0, read)
                                         while (bytes.hasRemaining()) position += file.channel.write(bytes, position)
                                         onProgress(written.addAndGet(read.toLong()))

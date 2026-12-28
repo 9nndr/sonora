@@ -52,7 +52,7 @@ fun SoundStudioScreen(onBack: () -> Unit) {
     val formatter = remember { NumberFormat.getNumberInstance() }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = LocalDockPadding.current)) {
-        SonoraHeader("Sound Studio", onBack)
+        SonoraHeader("استوديو الصوت", onBack)
 
         Column(
             Modifier
@@ -110,7 +110,7 @@ fun SoundStudioScreen(onBack: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     SoundProcessor.PRESETS.forEach { preset ->
-                        ActionPillButton(preset, primary = eq.preset == preset, enabled = manualAllowed) {
+                        ActionPillButton(presetLabel(preset), primary = eq.preset == preset, enabled = manualAllowed) {
                             container.vault.updateEqualizer {
                                 it.copy(preset = preset, enabled = true, bandsMb = SoundProcessor.presetCurve(preset, info))
                             }
@@ -129,7 +129,7 @@ fun SoundStudioScreen(onBack: () -> Unit) {
                         container.vault.updateEqualizer { current ->
                             val list = List(info.centersHz.size) { j -> current.bandsMb.getOrElse(j) { 0 } }.toMutableList()
                             list[idx] = updated.toInt()
-                            current.copy(bandsMb = list, preset = "Custom")
+                            current.copy(bandsMb = list, preset = "مخصص")
                         }
                     }
                 }
@@ -139,13 +139,13 @@ fun SoundStudioScreen(onBack: () -> Unit) {
         Column(Modifier.padding(horizontal = 20.dp).fillMaxWidth().glassCard().padding(18.dp)) {
             Text("مؤثرات الصوت", style = MaterialTheme.typography.titleLarge)
             val active = manualAllowed && eq.enabled
-            StudioSlider("Bass boost", eq.bassStrength.toFloat(), 0f..1000f, "${eq.bassStrength / 10}%", active) {
+            StudioSlider("تقوية الباس", eq.bassStrength.toFloat(), 0f..1000f, "${eq.bassStrength / 10}%", active) {
                 container.vault.updateEqualizer { s -> s.copy(bassStrength = it.toInt()) }
             }
-            StudioSlider("3D stage", eq.virtualizerStrength.toFloat(), 0f..1000f, "${eq.virtualizerStrength / 10}%", active) {
+            StudioSlider("مجال 3D", eq.virtualizerStrength.toFloat(), 0f..1000f, "${eq.virtualizerStrength / 10}%", active) {
                 container.vault.updateEqualizer { s -> s.copy(virtualizerStrength = it.toInt()) }
             }
-            StudioSlider("Loudness", eq.loudnessGainMb.toFloat(), 0f..1500f, "+%.1f dB".format(eq.loudnessGainMb / 100f), active) {
+            StudioSlider("اللَودنس", eq.loudnessGainMb.toFloat(), 0f..1500f, "+%.1f dB".format(eq.loudnessGainMb / 100f), active) {
                 container.vault.updateEqualizer { s -> s.copy(loudnessGainMb = it.toInt()) }
             }
         }
@@ -193,4 +193,16 @@ private fun StudioSlider(
             track = { LevelMeterBar(pct, Modifier.fillMaxWidth(), origin = zero, enabled = enabled) },
         )
     }
+}
+
+private fun presetLabel(name: String): String = when (name) {
+    "Flat" -> "مسطّح"
+    "Bass boost" -> "تقوية الباس"
+    "Vocal" -> "صوت"
+    "Treble" -> "تريبل"
+    "Rock" -> "روك"
+    "Pop" -> "بوب"
+    "Acoustic" -> "أكوستيك"
+    "Custom" -> "مخصص"
+    else -> name
 }

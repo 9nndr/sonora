@@ -69,7 +69,7 @@ class MainActivity : ComponentActivity() {
     }
 
     // Some vendors kill a playing app swiped from recents unless it is exempt from battery optimization.
-    @SuppressLint("BatteryLife")
+    @SuppressLint("البطارية")
     private fun requestBatteryExemptionOnce() {
         val prefs = getSharedPreferences("background_playback", MODE_PRIVATE)
         if (prefs.getBoolean("battery_exemption_asked", false)) return

@@ -8,17 +8,17 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 enum class AudioQuality(val label: String, val targetKbps: Int) {
-    LOWEST("Very low", 0),
-    LOW("Low", 50),
-    MEDIUM("Medium", 70),
-    HIGH("High", 128),
-    HIGHEST("Very high", Int.MAX_VALUE),
+    LOWEST("منخفضة جدًا", 0),
+    LOW("منخفضة", 50),
+    MEDIUM("متوسطة", 70),
+    HIGH("عالية", 128),
+    HIGHEST("عالية جدًا", Int.MAX_VALUE),
 }
 
 @Serializable
 enum class DownloadTarget(val label: String) {
-    APP("Inside app"),
-    MUSIC("Music folder (MP3)"),
+    APP("جوه التطبيق"),
+    MUSIC("مجلد الموسيقى (MP3)"),
 }
 
 val MP3_BITRATES_KBPS = listOf(32, 64, 96, 128, 192, 256, 320)

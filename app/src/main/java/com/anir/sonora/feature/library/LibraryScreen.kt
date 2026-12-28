@@ -94,12 +94,12 @@ fun LibraryScreen() {
             })
         }
         if (filter == null || filter == LibraryFilter.Downloaded) {
-            add(LibraryRowModel("cached", "Cached songs", "Played songs, ready offline", null, Long.MAX_VALUE, { DownloadsTileCover(56.dp) }) {
+            add(LibraryRowModel("cached", "أغاني محفوظة", "أغاني اتشغّلت وجاهزة بدون إنترنت", null, Long.MAX_VALUE, { DownloadsTileCover(56.dp) }) {
                 router.push(Destination.CachedSongs)
             })
         }
         if (filter == null) {
-            add(LibraryRowModel("history", "History", trackCountLabel(snapshot.recentTracks.size), null, Long.MAX_VALUE, { RecentTileCover(56.dp) }) {
+            add(LibraryRowModel("history", "السجل", trackCountLabel(snapshot.recentTracks.size), null, Long.MAX_VALUE, { RecentTileCover(56.dp) }) {
                 router.push(Destination.History)
             })
         }
@@ -139,9 +139,9 @@ fun LibraryScreen() {
                     Text("على الجهاز", style = MaterialTheme.typography.labelSmall, color = sonoraPalette.accentText)
                     Text("المكتبة", style = MaterialTheme.typography.displaySmall)
                 }
-                GlassIconButton(SonoraIcons.Download, "Import playlist") { router.push(Destination.PlaylistImport) }
+                GlassIconButton(SonoraIcons.Download, "استيراد قائمة تشغيل") { router.push(Destination.PlaylistImport) }
                 Spacer(Modifier.width(8.dp))
-                GlassIconButton(Icons.Default.Add, "New playlist") { showCreate = true }
+                GlassIconButton(Icons.Default.Add, "قائمة جديدة") { showCreate = true }
             }
         }
 
@@ -185,16 +185,16 @@ fun LibraryScreen() {
                 ) {
                     Text("استورد قوائمك", style = MaterialTheme.typography.titleLarge)
                     Text("هات قوائمك من سبوتيفاي أو يوتيوب ميوزيك أو ملف CSV أو نص.", style = MaterialTheme.typography.bodyMedium, color = sonoraPalette.textSecondary)
-                    ActionPillButton("Import playlist", primary = true) { router.push(Destination.PlaylistImport) }
+                    ActionPillButton("استيراد قائمة تشغيل", primary = true) { router.push(Destination.PlaylistImport) }
                 }
             }
         } else if (rows.isEmpty() && filter != null && filter != LibraryFilter.Downloaded) {
             item {
                 EmptyMessage(
                     when (filter) {
-                        LibraryFilter.Playlists -> "Tap + to create your first playlist."
-                        LibraryFilter.Albums -> "Heart an album or playlist to save it here."
-                        else -> "Follow artists to see them in your library."
+                        LibraryFilter.Playlists -> "دوس + علشان تعمل أول قائمة."
+                        LibraryFilter.Albums -> "اعمل قلب على ألبوم أو قائمة علشان تتحفظ هنا."
+                        else -> "تابع فنانين علشان يظهروا في مكتبتك."
                     }
                 )
             }
@@ -202,7 +202,7 @@ fun LibraryScreen() {
     }
 
     if (showCreate) {
-        PlaylistNameDialog("New playlist", onDismiss = { showCreate = false }) { name ->
+        PlaylistNameDialog("قائمة جديدة", onDismiss = { showCreate = false }) { name ->
             val id = container.vault.createPlaylist(name)
             router.push(Destination.LocalPlaylist(id))
         }

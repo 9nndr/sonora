@@ -32,7 +32,7 @@ object Mp3Converter {
             extractor.setDataSource(context, source, null)
             val track = (0 until extractor.trackCount).firstOrNull {
                 extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true
-            } ?: throw IOException("No audio track found")
+            } ?: throw IOException("مفيش مسار صوت")
             extractor.selectTrack(track)
             val format = extractor.getTrackFormat(track)
             val durationUs = if (format.containsKey(MediaFormat.KEY_DURATION)) format.getLong(MediaFormat.KEY_DURATION) else 0L
@@ -72,7 +72,7 @@ object Mp3Converter {
             }
             val next = Triple(rate, channels, encoding)
             if (next == shape) return
-            if (writer != null) throw IOException("Audio format changed mid-stream")
+            if (writer != null) throw IOException("صيغة الصوت اتغيرت أثناء التشغيل")
             val pcm = PcmAdapter(encoding, channels)
             adapter = pcm
             writer = Mp3Writer(out, rate, pcm.outputChannels, kbps)
@@ -80,12 +80,12 @@ object Mp3Converter {
         }
 
         fun write(chunk: ByteArray) {
-            val pcm = adapter ?: throw IOException("Decoder produced audio before its format")
+            val pcm = adapter ?: throw IOException("فك الترميز أنتج صوت قبل الصيغة")
             writer!!.write(pcm.convert(chunk))
         }
 
         fun finish() {
-            writer?.finish() ?: throw IOException("No audio could be decoded")
+            writer?.finish() ?: throw IOException("مفيش صوت اتفك")
         }
 
         override fun close() {
@@ -151,7 +151,7 @@ object Mp3Converter {
                     codec.releaseOutputBuffer(index, false)
                     if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) return
                 } else if (inputDone && ++idleRounds > 500) {
-                    throw IOException("Decoder stalled")
+                    throw IOException("فك الترميز وقف")
                 }
             }
         } finally {

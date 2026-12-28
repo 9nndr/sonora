@@ -73,7 +73,7 @@ class CollectionViewModel : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error = e.message ?: "Failed loading collection"
+                error = e.message ?: "مش قادر أحمّل المجموعة"
             }
         }
     }
@@ -98,7 +98,7 @@ fun CollectionDetailScreen(summary: CollectionSummary, onBack: () -> Unit) {
             CollectionHeroHeader(
                 title = info.title,
                 subtitle = info.subtitle,
-                meta = listOf(if (info.isAlbum) "Album" else "Playlist", metaSummary(tracks)).filter { it.isNotBlank() }.joinToString(" • "),
+                meta = listOf(if (info.isAlbum) "ألبوم" else "قائمة تشغيل", metaSummary(tracks)).filter { it.isNotBlank() }.joinToString(" • "),
                 tint = accent,
                 artwork = { ArtworkImage(info.artworkUrl, 210.dp, corner = 24.dp, placeholder = SonoraIcons.Album) },
                 playEnabled = tracks.isNotEmpty(),
@@ -110,7 +110,7 @@ fun CollectionDetailScreen(summary: CollectionSummary, onBack: () -> Unit) {
                 trailingActions = {
                     GlassIconButton(
                         icon = if (saved) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                        description = if (saved) "Remove from library" else "Save to library",
+                        description = if (saved) "شيل من المكتبة" else "حفظ في المكتبة",
                         size = 48.dp,
                         tint = if (saved) sonoraPalette.danger else sonoraPalette.textPrimary,
                     ) { container.vault.toggleSavedCollection(info) }
@@ -199,7 +199,7 @@ fun DownloadsScreen(onBack: () -> Unit) {
             CollectionHeroHeader(
                 title = "التحميلات",
                 subtitle = "",
-                meta = metaSummary(tracks) + if (progress.isNotEmpty()) " • ${progress.size} downloading" else "",
+                meta = metaSummary(tracks) + if (progress.isNotEmpty()) " • ${progress.size} بيتحمّل" else "",
                 tint = sonoraPalette.success,
                 artwork = { DownloadsTileCover(200.dp, corner = 24.dp) },
                 playEnabled = tracks.isNotEmpty(),
@@ -246,18 +246,18 @@ fun LocalPlaylistScreen(playlistId: String, onBack: () -> Unit) {
             CollectionHeroHeader(
                 title = playlist.name,
                 subtitle = "",
-                meta = "Playlist • ${metaSummary(tracks)}",
+                meta = "قائمة • ${metaSummary(tracks)}",
                 tint = rememberArtworkAccent(tracks.firstOrNull()?.artworkUrl),
                 artwork = { PlaylistCollageCover(tracks, 200.dp, corner = 24.dp) },
                 playEnabled = tracks.isNotEmpty(),
                 onPlay = { engine.playTracks(tracks, playlistId = playlistId) },
                 onShuffle = { if (tracks.isNotEmpty()) engine.playTracks(tracks, tracks.indices.random(), shuffled = true, playlistId = playlistId) },
                 trailingActions = {
-                    GlassIconButton(Icons.Default.Edit, "Rename", size = 48.dp) { showRename = true }
-                    GlassIconButton(Icons.Default.Delete, "Delete", size = 48.dp, tint = sonoraPalette.danger) {
+                    GlassIconButton(Icons.Default.Edit, "تغيير الاسم", size = 48.dp) { showRename = true }
+                    GlassIconButton(Icons.Default.Delete, "حذف", size = 48.dp, tint = sonoraPalette.danger) {
                         promptDelete = ConfirmPrompt(
-                            "Delete \"${playlist.name}\"?",
-                            "This removes the playlist and its ${tracks.size} tracks from your library.",
+                            "أحذف \"${playlist.name}\"؟",
+                            "هيشيل القائمة و${tracks.size} أغنية من مكتبتك.",
                             "حذف",
                         ) { container.vault.deletePlaylist(playlistId) }
                     }
@@ -272,7 +272,7 @@ fun LocalPlaylistScreen(playlistId: String, onBack: () -> Unit) {
     }
 
     if (showRename) {
-        PlaylistNameDialog("Rename playlist", initial = playlist.name, onDismiss = { showRename = false }) { newName ->
+        PlaylistNameDialog("تغيير اسم القائمة", initial = playlist.name, onDismiss = { showRename = false }) { newName ->
             container.vault.renamePlaylist(playlistId, newName)
         }
     }

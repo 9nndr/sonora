@@ -73,19 +73,19 @@ fun CachedSongsScreen(onBack: () -> Unit) {
     val totalMb = list.sumOf { it.bytes } / (1024.0 * 1024.0)
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp + LocalDockPadding.current)) {
-        item { SonoraHeader("Cached songs", onBack) }
+        item { SonoraHeader("أغاني محفوظة", onBack) }
         item {
             Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    String.format(Locale.US, "%d songs • %.1f MB • %d play offline", list.size, totalMb, playable.size),
+                    String.format(Locale.US, "%d أغنية • %.1f م.ب • %d بدون إنترنت", list.size, totalMb, playable.size),
                     style = MaterialTheme.typography.bodyMedium,
                     color = sonoraPalette.textSecondary,
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ActionPillButton("Play offline", Modifier.weight(1f), primary = true, enabled = playable.isNotEmpty()) {
+                    ActionPillButton("شغّل بدون إنترنت", Modifier.weight(1f), primary = true, enabled = playable.isNotEmpty()) {
                         engine.playTracks(playable)
                     }
-                    ActionPillButton("Delete all", Modifier.weight(1f), enabled = list.isNotEmpty()) {
+                    ActionPillButton("حذف الكل", Modifier.weight(1f), enabled = list.isNotEmpty()) {
                         prompt = ConfirmPrompt("أحذف كل الأغاني المحفوظة؟", "التحميلات مش هتتأثر.", "حذف") {
                             scope.launch {
                                 withContext(Dispatchers.IO) { StreamCache.clear(context) }
@@ -115,14 +115,14 @@ fun CachedSongsScreen(onBack: () -> Unit) {
                 Column(Modifier.weight(1f)) {
                     Text(song.track.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        String.format(Locale.US, "%.1f MB • %s", song.bytes / (1024.0 * 1024.0), if (song.complete) "Offline ready" else "Partly saved"),
+                        String.format(Locale.US, "%.1f م.ب • %s", song.bytes / (1024.0 * 1024.0), if (song.complete) "جاهزة بدون إنترنت" else "محفوظة جزئيًا"),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (song.complete) sonoraPalette.accentText else sonoraPalette.textSecondary,
                         maxLines = 1,
                     )
                 }
                 Icon(
-                    Icons.Default.Delete, "Delete from cache",
+                    Icons.Default.Delete, "حذف من الكاش",
                     tint = sonoraPalette.textSecondary,
                     modifier = Modifier.size(40.dp).clip(CircleShape).clickable {
                         scope.launch {

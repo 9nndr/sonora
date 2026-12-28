@@ -306,7 +306,7 @@ fun TrackRow(
             }
         }
         IconButton(onClick = { openMenu(TrackMenuRequest(track, playlistId)) }) {
-            Icon(Icons.Default.MoreVert, "More actions", tint = sonoraPalette.textSecondary)
+            Icon(Icons.Default.MoreVert, "خيارات أكتر", tint = sonoraPalette.textSecondary)
         }
     }
 }
@@ -387,7 +387,7 @@ fun DetailScaffold(
             content()
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            GlassIconButton(Icons.AutoMirrored.Filled.ArrowBack, "Back", onClick = onBack)
+            GlassIconButton(Icons.AutoMirrored.Filled.ArrowBack, "رجوع", onClick = onBack)
         }
     }
 }
@@ -429,8 +429,8 @@ fun CollectionHeroHeader(
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             trailingActions?.invoke()
-            GlassIconButton(SonoraIcons.Shuffle, "Shuffle", size = 48.dp, onClick = onShuffle)
-            PrimaryPlayButton(SonoraIcons.Play, "Play", size = 56.dp, enabled = playEnabled, onClick = onPlay)
+            GlassIconButton(SonoraIcons.Shuffle, "عشوائي", size = 48.dp, onClick = onShuffle)
+            PrimaryPlayButton(SonoraIcons.Play, "تشغيل", size = 56.dp, enabled = playEnabled, onClick = onPlay)
         }
     }
 }
@@ -442,7 +442,7 @@ fun DownloadAllIconButton(tracks: List<Track>) {
     val allSaved = tracks.isNotEmpty() && tracks.all { it.id in downloadedIds }
     GlassIconButton(
         icon = if (allSaved) Icons.Default.Check else SonoraIcons.Download,
-        description = if (allSaved) "All downloaded" else "Download all",
+        description = if (allSaved) "كله محمّل" else "حمّل الكل",
         size = 48.dp,
         tint = if (allSaved) sonoraPalette.success else sonoraPalette.textPrimary,
     ) {
@@ -465,7 +465,7 @@ fun ErrorPanel(message: String, onRetry: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(message, style = MaterialTheme.typography.bodyMedium, color = sonoraPalette.textSecondary, textAlign = TextAlign.Center)
-        ActionPillButton("Retry", primary = true, onClick = onRetry)
+        ActionPillButton("جرّب تاني", primary = true, onClick = onRetry)
     }
 }
 
@@ -536,7 +536,7 @@ fun shareTrackLink(context: Context, track: Track) {
         type = "text/plain"
         putExtra(Intent.EXTRA_TEXT, "${track.title} — ${track.artist}\nhttps://music.youtube.com/watch?v=${track.id}")
     }
-    runCatching { context.startActivity(Intent.createChooser(intent, "Share track")) }
+    runCatching { context.startActivity(Intent.createChooser(intent, "شارك الأغنية")) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -560,20 +560,20 @@ fun TrackActionsSheet(request: TrackMenuRequest, onDismiss: () -> Unit) {
                 Text(track.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(track.artist, style = MaterialTheme.typography.bodySmall, color = sonoraPalette.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, "Close", tint = sonoraPalette.textSecondary) }
+            IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, "إغلاق", tint = sonoraPalette.textSecondary) }
         }
         Spacer(Modifier.height(6.dp))
         if (!pickingPlaylist) {
-            SheetMenuItem(if (isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder, if (isLiked) "Remove from Liked" else "Like track") {
+            SheetMenuItem(if (isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder, if (isLiked) "شيل من المفضلة" else "أضف للمفضلة") {
                 container.vault.toggleLike(track); onDismiss()
             }
-            SheetMenuItem(Icons.Default.Add, "Add to playlist") { pickingPlaylist = true }
-            SheetMenuItem(SonoraIcons.Play, "Play next") { engine.playNext(track); onDismiss() }
-            SheetMenuItem(SonoraIcons.Queue, "Add to queue") { engine.addToQueue(track); onDismiss() }
-            SheetMenuItem(SonoraIcons.Radio, "Start song radio") { engine.startRadio(track); onDismiss() }
+            SheetMenuItem(Icons.Default.Add, "ضيف لقائمة") { pickingPlaylist = true }
+            SheetMenuItem(SonoraIcons.Play, "شغّلها بعد كده") { engine.playNext(track); onDismiss() }
+            SheetMenuItem(SonoraIcons.Queue, "ضيف لقائمة الانتظار") { engine.addToQueue(track); onDismiss() }
+            SheetMenuItem(SonoraIcons.Radio, "ابدأ راديو الأغنية") { engine.startRadio(track); onDismiss() }
             SheetMenuItem(
                 if (isDownloaded) Icons.Default.Delete else SonoraIcons.Download,
-                if (isDownloaded) "Remove download" else "Download offline",
+                if (isDownloaded) "شيل التحميل" else "حمّلها بدون إنترنت",
             ) {
                 if (isDownloaded) {
                     container.offlineManager.delete(track.id)
@@ -585,18 +585,18 @@ fun TrackActionsSheet(request: TrackMenuRequest, onDismiss: () -> Unit) {
                     onDismiss()
                 }
             }
-            SheetMenuItem(SonoraIcons.MusicNote, "Save as MP3 (${snapshot.mp3BitrateKbps} kbps)") {
+            SheetMenuItem(SonoraIcons.MusicNote, "حفظ MP3 (${snapshot.mp3BitrateKbps} ك.ب/ث)") {
                 withMusicAccess { container.offlineManager.saveAsMp3(track); onDismiss() }
             }
             track.artistUrl?.let { artistUrl ->
-                SheetMenuItem(Icons.Default.Person, "Go to artist") {
+                SheetMenuItem(Icons.Default.Person, "روح للفنان") {
                     router.push(Destination.Artist(ArtistSummary(artistUrl, track.artist)))
                     onDismiss()
                 }
             }
-            SheetMenuItem(Icons.Default.Share, "Share link") { shareTrackLink(context, track); onDismiss() }
+            SheetMenuItem(Icons.Default.Share, "شارك الرابط") { shareTrackLink(context, track); onDismiss() }
             request.playlistId?.let { pid ->
-                SheetMenuItem(Icons.Default.Delete, "Remove from this playlist") {
+                SheetMenuItem(Icons.Default.Delete, "شيل من القائمة دي") {
                     container.vault.removeTrackFromPlaylist(pid, track.id); onDismiss()
                 }
             }

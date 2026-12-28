@@ -42,29 +42,29 @@ class ReportActivity : Activity() {
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f),
             )
         }
-        button("Share") {
+        button("مشاركة") {
             val send = Intent(Intent.ACTION_SEND)
                 .setType("text/plain")
                 .putExtra(Intent.EXTRA_SUBJECT, "تقرير أخطاء سونورا")
                 .putExtra(Intent.EXTRA_TEXT, body.text.toString())
             startActivity(Intent.createChooser(send, "شارك التقرير"))
         }
-        button("Copy") {
+        button("نسخ") {
             getSystemService(ClipboardManager::class.java)
                 .setPrimaryClip(ClipData.newPlainText("تقرير أخطاء سونورا", body.text))
             Toast.makeText(this, "التقرير اتنسخ", Toast.LENGTH_SHORT).show()
         }
-        button("Delete") {
+        button("حذف") {
             AlertDialog.Builder(this)
-                .setMessage("Delete the saved crash and error history?")
-                .setPositiveButton("Delete") { _, _ ->
+                .setMessage("أحذف الكراش وسجل الأخطاء؟")
+                .setPositiveButton("حذف") { _, _ ->
                     ErrorReporter.clear(this)
                     body.text = ErrorReporter.fullReport(this)
                 }
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton("إلغاء", null)
                 .show()
         }
-        button("Close") { finish() }
+        button("إغلاق") { finish() }
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

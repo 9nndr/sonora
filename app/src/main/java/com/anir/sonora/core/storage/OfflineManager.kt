@@ -99,7 +99,7 @@ class OfflineManager(
 
     fun enqueueAll(tracks: List<Track>) = tracks.forEach(::enqueue)
 
-    /** One-off "Save as MP3": copies a track to Music/Sonora without changing its offline state. */
+    /** One-off "حفظ MP3": copies a track to Music/Sonora without changing its offline state. */
     fun saveAsMp3(track: Track) {
         if (!isValidTrackId(track.id) || !exports.add(track.id)) return
         showToast("بيحفظ MP3: ${track.title}")
@@ -168,13 +168,13 @@ class OfflineManager(
             }
             coroutineContext.ensureActive()
             synchronized(lockFor(track.id)) {
-                if (tasks[track.id] !== task) throw CancellationException("Removed")
+                if (tasks[track.id] !== task) throw CancellationException("اتشال")
                 if (toMusic) {
                     partFile.delete()
                 } else {
                     val target = File(folder, track.id)
                     target.delete()
-                    if (!partFile.renameTo(target)) throw IOException("Failed saving ${track.id}")
+                    if (!partFile.renameTo(target)) throw IOException("فشل حفظ ${track.id}")
                 }
                 vault.markDownloadComplete(track, published?.toString())
             }
@@ -185,7 +185,7 @@ class OfflineManager(
             partFile.delete()
             published?.let(exporter.library::delete)
             vault.dropPendingDownload(track.id)
-            showToast("Download failed: ${track.title} (${e.message})")
+            showToast("التحميل فشل: ${track.title} (${e.message})")
         } finally {
             tasks.remove(track.id, task)
             _progress.update { it - track.id }
@@ -225,23 +225,23 @@ class OfflineManager(
                 call.execute().use { response ->
                     when {
                         response.code == 416 && offset > 0 && (totalSize == null || offset >= totalSize!!) -> done = true
-                        !response.isSuccessful -> throw IOException("HTTP ${response.code}")
+                        !response.isSuccessful -> throw IOException("خطأ ${response.code}")
                         response.code == 200 -> {
                             out.channel.truncate(0)
                             out.channel.position(0)
-                            val body = response.body?.byteStream() ?: throw IOException("Empty body")
+                            val body = response.body?.byteStream() ?: throw IOException("الرد فاضي")
                             offset = copyStream(body, out, track.id, totalSize, progressScale)
                             totalSize = offset
                             done = true
                         }
                         else -> {
                             val parsed = parseContentRange(response.header("Content-Range"))
-                                ?: throw IOException("Missing Content-Range header")
-                            if (parsed.first != offset) throw IOException("Unexpected range start: ${parsed.first}")
+                                ?: throw IOException("هيدر Content-Range ناقص")
+                            if (parsed.first != offset) throw IOException("بداية النطاق غلط: ${parsed.first}")
                             if (totalSize == null) totalSize = parsed.third
-                            val body = response.body?.byteStream() ?: throw IOException("Empty body")
+                            val body = response.body?.byteStream() ?: throw IOException("الرد فاضي")
                             val received = copyStream(body, out, track.id, totalSize, progressScale, offset)
-                            if (received == 0L) throw IOException("Received empty range")
+                            if (received == 0L) throw IOException("النطاق رجع فاضي")
                             offset += received
                         }
                     }
@@ -252,8 +252,8 @@ class OfflineManager(
             out.fd.sync()
         }
         val expected = totalSize
-        if (expected != null && partFile.length() != expected) throw IOException("Incomplete download")
-        if (partFile.length() == 0L) throw IOException("Empty offline file")
+        if (expected != null && partFile.length() != expected) throw IOException("التحميل مش كامل")
+        if (partFile.length() == 0L) throw IOException("ملف الأوفلاين فاضي")
     }
 
     private suspend fun downloadParallel(
@@ -301,15 +301,15 @@ class OfflineManager(
         val response = call.execute()
         val problem = when {
             response.code == 200 -> RangeIgnoredException()
-            !response.isSuccessful -> IOException("HTTP ${response.code}")
-            parseContentRange(response.header("Content-Range"))?.first != start -> IOException("Unexpected Content-Range")
+            !response.isSuccessful -> IOException("خطأ ${response.code}")
+            parseContentRange(response.header("Content-Range"))?.first != start -> IOException("Content-Range غلط")
             else -> null
         }
         val body = response.body?.byteStream()
         if (problem != null || body == null) {
             response.close()
             task.calls.remove(call)
-            throw problem ?: IOException("Empty body")
+            throw problem ?: IOException("الرد فاضي")
         }
         return object : FilterInputStream(body) {
             override fun close() {

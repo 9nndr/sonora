@@ -40,20 +40,20 @@ class PlaylistImporter(private val httpClient: OkHttpClient) {
                     prematched = detail.tracks,
                 )
             }
-            else -> throw IOException("Enter a valid Spotify or YouTube Music playlist link")
+            else -> throw IOException("اكتب رابط قائمة سبوتيفاي أو يوتيوب ميوزيك صحيح")
         }
     }
 
     private fun fetchSpotifyEmbed(link: String): ImportSource {
         val found = SPOTIFY_ID_REGEX.find(link)
-            ?: throw IOException("Invalid Spotify playlist or album link")
+            ?: throw IOException("رابط سبوتيفاي غلط")
         val (kind, id) = found.destructured
         val request = Request.Builder()
             .url("https://open.spotify.com/embed/$kind/$id")
             .header("User-Agent", HttpBridge.DESKTOP_USER_AGENT)
             .build()
         val html = httpClient.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) throw IOException("Spotify returned HTTP ${response.code}. Make sure the playlist is public.")
+            if (!response.isSuccessful) throw IOException("سبوتيفاي رجّع ${response.code}. اتأكد إن القائمة عامة.")
             response.body?.string().orEmpty()
         }
         return parseSpotifyHtml(html)
@@ -61,7 +61,7 @@ class PlaylistImporter(private val httpClient: OkHttpClient) {
 
     fun loadFromText(rawText: String, fallbackName: String): ImportSource {
         val rows = rawText.lines().map { it.trim() }.filter { it.isNotEmpty() }
-        if (rows.isEmpty()) throw IOException("The selected file is empty")
+        if (rows.isEmpty()) throw IOException("الملف المختار فاضي")
         val headers = splitCsvLine(rows.first()).map { it.lowercase() }
         val titleIdx = headers.indexOfFirst { it in TITLE_HEADERS }
         val artistIdx = headers.indexOfFirst { it.startsWith("artist") }
@@ -78,7 +78,7 @@ class PlaylistImporter(private val httpClient: OkHttpClient) {
                 else IncomingTrack(line, "")
             }
         }
-        if (tracks.isEmpty()) throw IOException("No tracks found in that text or CSV file")
+        if (tracks.isEmpty()) throw IOException("مفيش أغاني في الملف ده")
         return ImportSource(fallbackName, tracks)
     }
 
@@ -119,11 +119,11 @@ class PlaylistImporter(private val httpClient: OkHttpClient) {
 
         internal fun parseSpotifyHtml(html: String): ImportSource {
             val payload = Regex("""<script id="__NEXT_DATA__" type="application/json">(.*?)</script>""", RegexOption.DOT_MATCHES_ALL)
-                .find(html)?.groupValues?.get(1) ?: throw IOException("Unable to parse Spotify embed page")
+                .find(html)?.groupValues?.get(1) ?: throw IOException("مش قادر أقرا صفحة سبوتيفاي")
             val entity = json.parseToJsonElement(payload)
                 .navigate("props", "pageProps", "state", "data", "entity") as? JsonObject
-                ?: throw IOException("Spotify embed data missing entity")
-            val name = entity.str("name") ?: entity.str("title") ?: "Imported playlist"
+                ?: throw IOException("بيانات سبوتيفاي ناقصة")
+            val name = entity.str("name") ?: entity.str("title") ?: "قائمة مستوردة"
             val trackList = entity["trackList"] as? JsonArray
             val tracks = if (trackList != null) {
                 trackList.mapNotNull { node ->
@@ -139,7 +139,7 @@ class PlaylistImporter(private val httpClient: OkHttpClient) {
                 // A single /embed/track/<id> page: the entity itself is the track, no trackList.
                 listOfNotNull(singleTrackFrom(entity, name))
             }
-            if (tracks.isEmpty()) throw IOException("That Spotify link appears empty or private")
+            if (tracks.isEmpty()) throw IOException("رابط سبوتيفاي ده فاضي أو خاص")
             return ImportSource(name, tracks)
         }
 

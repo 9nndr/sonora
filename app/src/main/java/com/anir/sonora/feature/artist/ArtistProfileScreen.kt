@@ -77,7 +77,7 @@ class ArtistProfileViewModel : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error = e.message ?: "Unable to load artist"
+                error = e.message ?: "مش قادر أحمّل الفنان"
             }
         }
     }
@@ -147,10 +147,10 @@ fun ArtistProfileScreen(artist: ArtistSummary, onBack: () -> Unit) {
                 }
                 Spacer(Modifier.weight(1f))
                 val popular = loaded?.popularTracks.orEmpty()
-                GlassIconButton(SonoraIcons.Shuffle, "Shuffle", size = 46.dp) {
+                GlassIconButton(SonoraIcons.Shuffle, "عشوائي", size = 46.dp) {
                     if (popular.isNotEmpty()) engine.playTracks(popular, popular.indices.random(), shuffled = true)
                 }
-                PrimaryPlayButton(SonoraIcons.Play, "Play", size = 52.dp, enabled = popular.isNotEmpty()) {
+                PrimaryPlayButton(SonoraIcons.Play, "تشغيل", size = 52.dp, enabled = popular.isNotEmpty()) {
                     engine.playTracks(popular)
                 }
             }

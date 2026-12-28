@@ -202,7 +202,7 @@ class LibraryVault(directory: File) {
         _writeError.value = null
         true
     } catch (e: Exception) {
-        _writeError.value = e.message ?: "Unable to save vault"
+        _writeError.value = e.message ?: "مش قادر أحفظ المكتبة"
         false
     }
 

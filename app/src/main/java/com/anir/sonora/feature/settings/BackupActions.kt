@@ -42,8 +42,8 @@ fun rememberBackupRestoreLauncher(): () -> Unit {
         scope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { container.backupManager.restoreFromUri(uri) } }
             val message = result.fold(
-                onSuccess = { count -> "Restored successfully ($count playlists)" },
-                onFailure = { err -> err.message ?: "Restore failed" },
+                onSuccess = { count -> "تم الاسترجاع ($count قائمة)" },
+                onFailure = { err -> err.message ?: "الاسترجاع فشل" },
             )
             Toast.makeText(context, message, Toast.LENGTH_LONG).show()
         }

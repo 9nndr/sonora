@@ -123,24 +123,24 @@ fun Mp3ConverterScreen(onBack: () -> Unit) {
     val running = state as? Mp3Exporter.State.Running
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = LocalDockPadding.current)) {
-        SonoraHeader("MP3 converter", onBack)
+        SonoraHeader("محوّل MP3", onBack)
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            ActionPillButton(if (source == null) "Choose audio file" else "Choose another file", primary = source == null) {
+            ActionPillButton(if (source == null) "اختار ملف صوت" else "اختار ملف تاني", primary = source == null) {
                 if (running == null) pickAudio.launch(arrayOf("audio/*"))
             }
             if (source != null) {
-                preview?.let { Image(it, "Cover", Modifier.size(160.dp)) }
+                preview?.let { Image(it, "الغلاف", Modifier.size(160.dp)) }
                 ActionPillButton("Choose cover", primary = false) { pickCover.launch("image/*") }
                 OutlinedTextField(title, { title = it }, label = { Text("اسم الأغنية") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(artist, { artist = it }, label = { Text("فنان") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             }
         }
         if (source != null) {
-            ChoiceRow("MP3 bitrate", MP3_BITRATES_KBPS, snapshot.mp3BitrateKbps, { "$it kbps" }, container.vault::setMp3Bitrate)
+            ChoiceRow("جودة MP3", MP3_BITRATES_KBPS, snapshot.mp3BitrateKbps, { "$it ك.ب/ث" }, container.vault::setMp3Bitrate)
             Column(
                 Modifier.fillMaxWidth().padding(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -148,9 +148,9 @@ fun Mp3ConverterScreen(onBack: () -> Unit) {
             ) {
                 if (running != null) {
                     LinearProgressIndicator(progress = { running.progress }, modifier = Modifier.fillMaxWidth(), color = sonoraPalette.accent)
-                    ActionPillButton("Cancel", primary = false) { exporter.cancel() }
+                    ActionPillButton("إلغاء", primary = false) { exporter.cancel() }
                 } else {
-                    ActionPillButton("Convert to MP3", primary = true) {
+                    ActionPillButton("حوّل لـ MP3", primary = true) {
                         val input = source ?: return@ActionPillButton
                         withMusicAccess { exporter.start(input, title.trim(), artist.trim(), cover, snapshot.mp3BitrateKbps) }
                     }

@@ -24,7 +24,7 @@ class HttpBridge(private val client: OkHttpClient) : Downloader() {
 
         client.newCall(builder.build()).execute().use { response ->
             if (response.code == 429) {
-                throw ReCaptchaException("Rate limited / reCAPTCHA requested", request.url())
+                throw ReCaptchaException("يوتيوب طلب تحقق / حدّد الطلبات", request.url())
             }
             return Response(
                 response.code,

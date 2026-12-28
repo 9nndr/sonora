@@ -29,10 +29,10 @@ fun formatTotalDuration(tracks: List<Track>): String {
     if (total <= 0) return ""
     val h = total / 3600
     val m = (total % 3600) / 60
-    return if (h > 0) "$h hr $m min" else "$m min"
+    return if (h > 0) "$h س $m د" else "$m د"
 }
 
-fun trackCountLabel(count: Int): String = if (count == 1) "1 track" else "$count tracks"
+fun trackCountLabel(count: Int): String = if (count == 1) "أغنية واحدة" else "$count أغنية"
 
 /** Downscales YouTube / googleusercontent artwork URLs to match the rendered view size. */
 fun sizedArtworkUrl(url: String?, targetPx: Int): String? {

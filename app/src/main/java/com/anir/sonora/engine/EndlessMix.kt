@@ -28,7 +28,7 @@ internal fun fetchEndlessTracks(snapshot: VaultSnapshot, currentId: String?, exc
     fun take(limit: Int, source: () -> List<Track>) {
         if (picked.size >= BATCH_SIZE) return
         runCatching(source)
-            .onFailure { ErrorReporter.log("feed", "A song source failed", it) }
+            .onFailure { ErrorReporter.log("feed", "مصدر الأغنية فشل", it) }
             .getOrDefault(emptyList())
             .filter { it.id !in exclude && it.id !in picked }
             .filter { it.durationSec <= 0 || it.durationSec in SONG_LENGTH_SEC }

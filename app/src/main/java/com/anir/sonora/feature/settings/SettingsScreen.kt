@@ -75,7 +75,7 @@ import kotlinx.coroutines.withContext
 fun SettingsScreen(onBack: () -> Unit) {
     val router = LocalRouter.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = LocalDockPadding.current)) {
-        SonoraHeader("Settings", onBack)
+        SonoraHeader("الإعدادات", onBack)
         Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SettingsSection.entries.forEach { section ->
                 SectionEntry(section) { router.push(Destination.SettingsPage(section)) }
@@ -87,13 +87,13 @@ fun SettingsScreen(onBack: () -> Unit) {
 @Composable
 private fun SectionEntry(section: SettingsSection, onClick: () -> Unit) {
     val (icon, subtitle) = when (section) {
-        SettingsSection.PLAYBACK -> Icons.Default.PlayArrow to "Autoplay, quality, sound, AI filter"
-        SettingsSection.DOWNLOADS -> Icons.Default.KeyboardArrowDown to "Quality, location, MP3"
-        SettingsSection.BACKUP -> Icons.Default.Refresh to "Backup, restore, import playlists"
-        SettingsSection.CACHE -> Icons.Default.CheckCircle to "Size limit, cached songs, clear"
-        SettingsSection.STORAGE -> Icons.Default.Delete to "Offline tracks, cache, history"
-        SettingsSection.REPORTS -> Icons.Default.Warning to "Crashes and errors, share or copy"
-        SettingsSection.ABOUT -> Icons.Default.Info to "Version and updates"
+        SettingsSection.PLAYBACK -> Icons.Default.PlayArrow to "التشغيل التلقائي، الجودة، الصوت، فلتر AI"
+        SettingsSection.DOWNLOADS -> Icons.Default.KeyboardArrowDown to "الجودة، المكان، MP3"
+        SettingsSection.BACKUP -> Icons.Default.Refresh to "نسخ، استرجاع، استيراد قوائم"
+        SettingsSection.CACHE -> Icons.Default.CheckCircle to "حد الحجم، أغاني محفوظة، مسح"
+        SettingsSection.STORAGE -> Icons.Default.Delete to "أغاني بدون إنترنت، كاش، سجل"
+        SettingsSection.REPORTS -> Icons.Default.Warning to "الكراش والأخطاء، مشاركة أو نسخ"
+        SettingsSection.ABOUT -> Icons.Default.Info to "الإصدار والتحديثات"
     }
     Row(
         Modifier
@@ -144,7 +144,7 @@ fun SettingsSectionScreen(section: SettingsSection, onBack: () -> Unit) {
         when (section) {
             SettingsSection.PLAYBACK -> {
                 SettingsCard("التشغيل") {
-                    SettingToggle("Autoplay", "Never stop: keep adding random songs when the queue runs out", snapshot.autoplay, container.vault::setAutoplay)
+                    SettingToggle("التشغيل التلقائي", "متوقفش: يفضل يضيف أغاني عشوائية لما القائمة تخلص", snapshot.autoplay, container.vault::setAutoplay)
                     ChoiceRow(
                         "جودة البث",
                         AudioQuality.entries,
@@ -154,7 +154,7 @@ fun SettingsSectionScreen(section: SettingsSection, onBack: () -> Unit) {
                     )
                 }
                 SettingsCard("الصوت") {
-                    SettingLink("Sound Studio", "SpatialBoost, Equalizer presets, Bass, 3D & Loudness") { router.push(Destination.SoundStudio) }
+                    SettingLink("استوديو الصوت", "سبيشال بوست، إعدادات الإيكولايزر، الباس، 3D، واللَودنس") { router.push(Destination.SoundStudio) }
                 }
                 SettingsCard("فلتر المحتوى") {
                     SettingToggle(
@@ -174,7 +174,7 @@ fun SettingsSectionScreen(section: SettingsSection, onBack: () -> Unit) {
                         { it.label },
                         container.vault::setDownloadQuality,
                     )
-                    ChoiceRow("Save downloads to", DownloadTarget.entries, snapshot.downloadTarget, { it.label }) { target ->
+                    ChoiceRow("مكان حفظ التحميلات", DownloadTarget.entries, snapshot.downloadTarget, { it.label }) { target ->
                         if (target == DownloadTarget.MUSIC) withMusicAccess { container.vault.setDownloadTarget(target) }
                         else container.vault.setDownloadTarget(target)
                     }
@@ -182,28 +182,28 @@ fun SettingsSectionScreen(section: SettingsSection, onBack: () -> Unit) {
                         "جودة MP3",
                         MP3_BITRATES_KBPS,
                         snapshot.mp3BitrateKbps,
-                        { "$it kbps" },
+                        { "$it ك.ب/ث" },
                         container.vault::setMp3Bitrate,
                     )
                 }
                 SettingsCard("أدوات") {
-                    SettingLink("MP3 converter", "Turn any audio file into MP3 with name and cover") { router.push(Destination.Mp3Converter) }
+                    SettingLink("محوّل MP3", "حوّل أي ملف صوت لـ MP3 بالاسم والغلاف") { router.push(Destination.Mp3Converter) }
                 }
             }
             SettingsSection.BACKUP -> {
                 SettingsCard("النسخ الاحتياطي") {
                     SettingToggle(
                         "نسخ احتياطي تلقائي",
-                        if (!container.backupManager.autoBackupSupported) "Requires Android 10+. Use Export below instead."
-                        else "Saves a copy in Download/Sonora/sonora-backup.json" + if (lastSaved > 0) " • saved" else "",
+                        if (!container.backupManager.autoBackupSupported) "محتاج أندرويد 10 أو أحدث. استخدم التصدير تحت بدلًا منه."
+                        else "بيحفظ نسخة في Download/Sonora/sonora-backup.json" + if (lastSaved > 0) " • محفوظ" else "",
                         snapshot.autoBackup && container.backupManager.autoBackupSupported,
                         container.vault::setAutoBackup,
                     )
-                    SettingLink("Export backup", "Write playlists, likes and settings to a JSON file") { exportBackup() }
-                    SettingLink("Restore backup", "Merge a Sonora backup JSON into your library") { restoreBackup() }
+                    SettingLink("تصدير نسخة احتياطية", "يكتب قوائم التشغيل والإعجابات والإعدادات في ملف JSON") { exportBackup() }
+                    SettingLink("استرجاع نسخة احتياطية", "يدمج نسخة سونورا الاحتياطية في مكتبتك") { restoreBackup() }
                 }
                 SettingsCard("النقل") {
-                    SettingLink("Import playlist", "From Spotify, YouTube Music, CSV or text file") { router.push(Destination.PlaylistImport) }
+                    SettingLink("استيراد قائمة تشغيل", "من سبوتيفاي أو يوتيوب ميوزيك أو ملف CSV أو نص") { router.push(Destination.PlaylistImport) }
                 }
             }
             SettingsSection.CACHE -> {
@@ -212,13 +212,13 @@ fun SettingsSectionScreen(section: SettingsSection, onBack: () -> Unit) {
                         "حد الحجم",
                         listOf(256, 512, 1024, 2048),
                         snapshot.cacheLimitMb,
-                        { if (it >= 1024) "${it / 1024} GB" else "$it MB" },
+                        { if (it >= 1024) "${it / 1024} ج.ب" else "$it م.ب" },
                     ) { mb ->
                         container.vault.setCacheLimit(mb)
                         scope.launch(Dispatchers.IO) { StreamCache.trim(context, mb * 1024L * 1024, engine.activeTrack?.id) }
                     }
-                    SettingLink("Cached songs", "Play offline or delete one by one") { router.push(Destination.CachedSongs) }
-                    SettingLink("Clear cache", "Free up space. Downloads are kept") {
+                    SettingLink("أغاني محفوظة", "شغّل بدون إنترنت أو احذف واحدة واحدة") { router.push(Destination.CachedSongs) }
+                    SettingLink("مسح الكاش", "فضّي مساحة. التحميلات بتفضل") {
                         prompt = ConfirmPrompt("أمسح الكاش؟", "كل الأغاني المحفوظة هتتمسح.", "مسح") {
                             scope.launch(Dispatchers.IO) { StreamCache.clear(context) }
                         }
@@ -230,12 +230,12 @@ fun SettingsSectionScreen(section: SettingsSection, onBack: () -> Unit) {
                     SettingLink("Offline downloads", "${snapshot.downloads.size} tracks • $downloadsMb MB") { router.push(Destination.Downloads) }
                 }
                 SettingsCard("السجل") {
-                    SettingLink("Clear listening history", "${snapshot.recentTracks.size} tracks in History") {
+                    SettingLink("مسح سجل الاستماع", "${snapshot.recentTracks.size} أغنية في السجل") {
                         prompt = ConfirmPrompt("أمسح سجل الاستماع؟", "هيتصفّر المشغّل حديثًا والاختيارات السريعة.", "مسح") {
                             container.vault.clearRecent()
                         }
                     }
-                    SettingLink("Clear search history", "${snapshot.searchHistory.size} saved searches") {
+                    SettingLink("مسح سجل البحث", "${snapshot.searchHistory.size} بحث محفوظ") {
                         prompt = ConfirmPrompt("أمسح سجل البحث؟", "يشيل كل عمليات البحث المحفوظة.", "مسح") {
                             container.vault.clearSearchHistory()
                         }
@@ -275,7 +275,7 @@ fun SettingsSectionScreen(section: SettingsSection, onBack: () -> Unit) {
                         }
                     }
                     if (BuildConfig.RELEASES_URL.isNotBlank()) {
-                        SettingLink("GitHub Releases", "Open project releases page") { openUrl(context, BuildConfig.RELEASES_URL) }
+                        SettingLink("صفحة التحديثات", "افتح صفحة التحديثات") { openUrl(context, BuildConfig.RELEASES_URL) }
                     }
                 }
             }

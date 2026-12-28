@@ -93,52 +93,52 @@ object ErrorReporter {
 
     /** Everything known: device state now, the last crash and the event history. */
     fun fullReport(context: Context): String = buildString {
-        appendLine("=== SONORA ERROR REPORT ===")
+        appendLine("=== تقرير أخطاء سونورا ===")
         appendLine(deviceInfo(context))
-        appendLine("=== LAST CRASH ===")
+        appendLine("=== آخر كراش ===")
         appendLine(runCatching { crashFile(context).readText() }.getOrDefault("مفيش كراش مسجّل."))
-        appendLine("=== EVENTS AND ERRORS (newest last) ===")
+        appendLine("=== الأحداث والأخطاء (الأحدث في الآخر) ===")
         appendLine(runCatching { eventsFile(context).readText().takeLast(30_000) }.getOrDefault("مفيش حاجة مسجّلة."))
     }.take(MAX_REPORT_CHARS)
 
     private fun crashReport(context: Context, thread: Thread, error: Throwable): String = buildString {
-        appendLine("Time: ${now()}")
-        appendLine("Thread: ${thread.name}")
+        appendLine("الوقت: ${now()}")
+        appendLine("الخيط: ${thread.name}")
         appendLine(error.stackTraceToString().take(20_000))
-        appendLine("--- Device at crash time ---")
+        appendLine("--- الجهاز وقت الكراش ---")
         appendLine(deviceInfo(context))
-        appendLine("--- Last events ---")
+        appendLine("--- آخر الأحداث ---")
         synchronized(events) { events.toList() }.takeLast(60).forEach { appendLine(it) }
-        appendLine("--- System log ---")
+        appendLine("--- سجل النظام ---")
         appendLine(systemLog().takeLast(30_000))
     }.let(::redact)
 
     private fun deviceInfo(context: Context): String = buildString {
         val info = runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull()
-        appendLine("Report time: ${now()}")
-        appendLine("App: ${context.packageName} ${info?.versionName}")
-        appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}")
-        appendLine("Android: ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})")
-        appendLine("ABI: ${Build.SUPPORTED_ABIS.joinToString()}")
-        appendLine("Language: ${Locale.getDefault().toLanguageTag()}")
+        appendLine("وقت التقرير: ${now()}")
+        appendLine("التطبيق: ${context.packageName} ${info?.versionName}")
+        appendLine("الجهاز: ${Build.MANUFACTURER} ${Build.MODEL}")
+        appendLine("أندرويد: ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})")
+        appendLine("المعمارية: ${Build.SUPPORTED_ABIS.joinToString()}")
+        appendLine("اللغة: ${Locale.getDefault().toLanguageTag()}")
         runCatching {
             val memory = ActivityManager.MemoryInfo()
             context.getSystemService(ActivityManager::class.java).getMemoryInfo(memory)
-            appendLine("RAM free: ${memory.availMem / MB} of ${memory.totalMem / MB} MB (low: ${memory.lowMemory})")
+            appendLine("الذاكرة الفاضية: ${memory.availMem / MB} من ${memory.totalMem / MB} م.ب (منخفضة: ${memory.lowMemory})")
             val runtime = Runtime.getRuntime()
             appendLine("App heap: ${(runtime.totalMemory() - runtime.freeMemory()) / MB} of ${runtime.maxMemory() / MB} MB")
-            appendLine("Storage free: ${StatFs(context.filesDir.path).availableBytes / MB} MB")
+            appendLine("مساحة فاضية: ${StatFs(context.filesDir.path).availableBytes / MB} م.ب")
         }
         runCatching {
             val manager = context.getSystemService(ConnectivityManager::class.java)
             val network = manager.getNetworkCapabilities(manager.activeNetwork)
             val type = when {
                 network == null -> "offline"
-                network.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
-                network.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "mobile data"
+                network.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "واي فاي"
+                network.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "بيانات الموبايل"
                 else -> "other"
             }
-            appendLine("Network: $type")
+            appendLine("الشبكة: $type")
         }
     }
 
@@ -147,7 +147,7 @@ object ErrorReporter {
             .redirectErrorStream(true)
             .start()
         process.inputStream.bufferedReader().use { it.readText() }
-    }.getOrDefault("Unavailable")
+    }.getOrDefault("غير متاح")
 
     /** Stream links carry tokens and the device's IP address; keep them out of shared reports. */
     private fun redact(text: String): String = text

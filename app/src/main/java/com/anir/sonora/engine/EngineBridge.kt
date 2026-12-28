@@ -87,7 +87,7 @@ class EngineBridge(private val container: SonoraContainer) {
             val ctrl = runCatching { future.get() }.getOrNull()
             if (ctrl == null) {
                 controllerFuture = null
-                errorMessage = "Unable to connect to audio engine"
+                errorMessage = "مش قادر أوصل لمحرك الصوت"
                 return@addListener
             }
             ctrl.addListener(listener)
@@ -163,7 +163,7 @@ class EngineBridge(private val container: SonoraContainer) {
             }
             startingMix = false
             if (tracks.isEmpty()) {
-                errorMessage = "Couldn't start the endless mix. Check your connection."
+                errorMessage = "مش قادر أبدأ الميكس اللانهائي. اتأكد من النت."
             } else {
                 playTracks(tracks, asRadio = true)
                 withController { it.repeatMode = Player.REPEAT_MODE_OFF }

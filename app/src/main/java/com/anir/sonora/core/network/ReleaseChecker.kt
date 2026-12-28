@@ -18,7 +18,7 @@ object ReleaseChecker {
 
     fun check(client: OkHttpClient, repository: String, currentBuild: Int): UpdateStatus {
         if (repository.isBlank() || !repository.contains("/")) {
-            throw IOException("Repository not configured for this build")
+            throw IOException("التحديثات مش متظبطة في النسخة دي")
         }
         val req = Request.Builder()
             .url("https://api.github.com/repos/$repository/releases/latest")
@@ -27,8 +27,8 @@ object ReleaseChecker {
         val call = client.newCall(req)
         call.timeout().timeout(8, TimeUnit.SECONDS)
         return call.execute().use { res ->
-            if (!res.isSuccessful) throw IOException("GitHub API returned ${res.code}")
-            val body = res.body?.string() ?: throw IOException("Empty release response")
+            if (!res.isSuccessful) throw IOException("سيرفر التحديثات رجّع ${res.code}")
+            val body = res.body?.string() ?: throw IOException("رد التحديثات فاضي")
             evaluate(body, currentBuild, "https://github.com/$repository/releases/latest")
         }
     }
@@ -36,7 +36,7 @@ object ReleaseChecker {
     internal fun evaluate(jsonBody: String, currentBuild: Int, fallbackUrl: String): UpdateStatus {
         val release = json.decodeFromString<GitHubRelease>(jsonBody)
         val parsed = numericTag.find(release.tag_name)?.groupValues?.get(1)?.toIntOrNull()
-            ?: throw IOException("Unrecognized release tag: ${release.tag_name}")
+            ?: throw IOException("إصدار غير معروف: ${release.tag_name}")
         return UpdateStatus(
             hasUpdate = parsed > currentBuild,
             latestTag = release.tag_name,

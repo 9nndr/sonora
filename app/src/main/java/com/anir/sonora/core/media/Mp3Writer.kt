@@ -23,7 +23,7 @@ class Mp3Writer(private val out: OutputStream, sampleRate: Int, private val chan
     fun finish() = emit(NativeLame.flush(handle, buffer))
 
     private fun emit(count: Int) {
-        if (count < 0) throw IOException("MP3 encoding failed ($count)")
+        if (count < 0) throw IOException("ترميز MP3 فشل ($count)")
         out.write(buffer, 0, count)
     }
 

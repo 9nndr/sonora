@@ -44,8 +44,8 @@ object SonoraBackupCodec {
 
     fun decode(rawJson: String): VaultSnapshot {
         val envelope = runCatching { json.decodeFromString(SonoraBackupEnvelope.serializer(), rawJson) }
-            .getOrElse { throw IOException("Not a valid Sonora backup file") }
-        if (envelope.app != "Sonora") throw IOException("Not a valid Sonora backup file")
+            .getOrElse { throw IOException("ده مش ملف نسخة سونورا صحيح") }
+        if (envelope.app != "Sonora") throw IOException("ده مش ملف نسخة سونورا صحيح")
         return envelope.vault
     }
 }
@@ -103,12 +103,12 @@ class BackupManager(private val context: Context, private val vault: LibraryVaul
     fun exportToUri(uri: Uri) {
         context.contentResolver.openOutputStream(uri, "wt")?.use { stream ->
             stream.write(SonoraBackupCodec.encode(vault.snapshot.value).toByteArray())
-        } ?: throw IOException("Couldn't open destination file")
+        } ?: throw IOException("مش قادر أفتح ملف الوجهة")
     }
 
     fun restoreFromUri(uri: Uri): Int {
         val text = context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
-            ?: throw IOException("Couldn't read backup file")
+            ?: throw IOException("مش قادر أقرا ملف النسخة")
         val incoming = SonoraBackupCodec.decode(text)
         vault.mergeFromBackup(incoming)
         return incoming.playlists.size
@@ -130,9 +130,9 @@ class BackupManager(private val context: Context, private val vault: LibraryVaul
             put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/Sonora")
         }
         val target = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-            ?: throw IOException("Unable to create backup in Downloads/Sonora")
+            ?: throw IOException("مش قادر أعمل نسخة في Downloads/Sonora")
         resolver.openOutputStream(target, "wt")?.use { it.write(payload.toByteArray()) }
-            ?: throw IOException("Unable to write auto backup")
+            ?: throw IOException("مش قادر أكتب النسخة التلقائية")
         markerFile.writeText(target.toString())
     }
 }

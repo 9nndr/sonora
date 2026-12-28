@@ -15,13 +15,13 @@ import kotlinx.serialization.json.Json
 
 @Serializable
 enum class SettingsSection(val title: String) {
-    PLAYBACK("Playback & Audio"),
-    DOWNLOADS("Downloads"),
-    BACKUP("Backup & Transfer"),
-    CACHE("Offline Cache"),
-    STORAGE("Storage & History"),
-    REPORTS("Error Report"),
-    ABOUT("About Sonora"),
+    PLAYBACK("التشغيل والصوت"),
+    DOWNLOADS("التحميلات"),
+    BACKUP("النسخ الاحتياطي والنقل"),
+    CACHE("الكاش بدون إنترنت"),
+    STORAGE("التخزين والسجل"),
+    REPORTS("تقرير الأخطاء"),
+    ABOUT("عن سونورا"),
 }
 
 @Serializable

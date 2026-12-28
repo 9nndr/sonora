@@ -89,12 +89,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 enum class ExploreFilter(val label: String, val filterKey: String?) {
-    All("All", null),
-    Songs("Songs", MusicCatalog.FILTER_SONGS),
-    Artists("Artists", MusicCatalog.FILTER_ARTISTS),
-    Albums("Albums", MusicCatalog.FILTER_ALBUMS),
-    Playlists("Playlists", MusicCatalog.FILTER_PLAYLISTS),
-    Videos("Videos", MusicCatalog.FILTER_VIDEOS),
+    All("الكل", null),
+    Songs("أغاني", MusicCatalog.FILTER_SONGS),
+    Artists("فنانون", MusicCatalog.FILTER_ARTISTS),
+    Albums("ألبومات", MusicCatalog.FILTER_ALBUMS),
+    Playlists("قوائم", MusicCatalog.FILTER_PLAYLISTS),
+    Videos("فيديوهات", MusicCatalog.FILTER_VIDEOS),
 }
 
 class ExploreViewModel : ViewModel() {
@@ -155,7 +155,7 @@ class ExploreViewModel : ViewModel() {
                     val result = MusicCatalog.searchCombined(text)
                     combined = result
                     if (result.tracks.isEmpty() && result.artists.isEmpty() && result.albums.isEmpty()) {
-                        error = "No matches found. Check your connection and try again."
+                        error = "مفيش نتايج. اتأكد من النت وجرّب تاني."
                     }
                 } else {
                     val searcher = withContext(Dispatchers.IO) { MusicCatalog.PagedSearch(text, selected.filterKey) }
@@ -165,7 +165,7 @@ class ExploreViewModel : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error = e.message ?: "Search failed"
+                error = e.message ?: "البحث فشل"
             } finally {
                 if (isActive) loading = false
             }
@@ -280,7 +280,7 @@ fun ExploreScreen(vm: ExploreViewModel) {
             leadingIcon = { Icon(Icons.Default.Search, null) },
             trailingIcon = {
                 if (vm.query.isNotEmpty()) {
-                    IconButton(onClick = vm::clear) { Icon(Icons.Default.Clear, "Clear") }
+                    IconButton(onClick = vm::clear) { Icon(Icons.Default.Clear, "مسح") }
                 }
             },
             singleLine = true,
@@ -358,7 +358,7 @@ private fun ExploreLanding(onSearch: (String) -> Unit) {
                     Icon(SonoraIcons.History, null, tint = sonoraPalette.textSecondary, modifier = Modifier.size(18.dp))
                     Text(item, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f).padding(start = 14.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     IconButton(onClick = { container.vault.removeSearch(item) }) {
-                        Icon(Icons.Default.Close, "Remove", tint = sonoraPalette.textSecondary, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.Close, "حذف", tint = sonoraPalette.textSecondary, modifier = Modifier.size(18.dp))
                     }
                 }
             }
@@ -419,7 +419,7 @@ fun LazyListScope.combinedResultsSections(
 ) {
     val topArtist = results.artists.firstOrNull()?.takeIf { it.name.equals(query.trim(), ignoreCase = true) }
     val topTrack = results.tracks.firstOrNull()
-    val seeAll = if (onSeeAll != null) "See all" else null
+    val seeAll = if (onSeeAll != null) "شوف الكل" else null
 
     if (topArtist != null || topTrack != null) {
         item { SectionHeading("أقرب نتيجة") }
@@ -492,7 +492,7 @@ private fun TopMatchCard(artist: ArtistSummary?, track: Track?) {
 @Composable
 fun GenreBrowseScreen(label: String, onBack: () -> Unit) {
     val vm: ExploreViewModel = viewModel(key = "genre-$label")
-    LaunchedEffect(label) { if (!vm.showResults) vm.execute("$label songs", record = false) }
+    LaunchedEffect(label) { if (!vm.showResults) vm.execute("أغاني $label", record = false) }
     Column(Modifier.fillMaxSize()) {
         SonoraHeader(label, onBack)
         LazyColumn(contentPadding = PaddingValues(bottom = 24.dp + LocalDockPadding.current)) {

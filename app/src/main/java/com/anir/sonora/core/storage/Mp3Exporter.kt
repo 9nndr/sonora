@@ -65,7 +65,7 @@ class Mp3Exporter(private val context: Context, private val httpClient: OkHttpCl
                 _state.value = State.Idle
                 throw e
             } catch (e: Exception) {
-                _state.value = State.Failed(e.message ?: "Conversion failed")
+                _state.value = State.Failed(e.message ?: "التحويل فشل")
             }
         }
     }

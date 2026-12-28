@@ -77,7 +77,7 @@ object AudioEndpointResolver {
     }
 
     fun resolve(trackId: String, level: AudioQuality = quality): Endpoint {
-        if (!isValidTrackId(trackId)) throw IOException("Invalid track id")
+        if (!isValidTrackId(trackId)) throw IOException("معرّف الأغنية غلط")
         peek(trackId, level)?.let { return it }
         val key = slotKey(trackId, level)
         synchronized(keyLocks.getOrCreate(key) { Any() }) {
@@ -137,10 +137,10 @@ object AudioEndpointResolver {
         )
         val status = response.getObject("playabilityStatus").getString("status")
         if (status != null && !status.equals("OK", ignoreCase = true)) {
-            throw IOException("Unplayable: $status")
+            throw IOException("مش قابل للتشغيل: $status")
         }
         if (response.getObject("videoDetails").getString("videoId") != trackId) {
-            throw IOException("Mismatched track id")
+            throw IOException("معرّف الأغنية مش متطابق")
         }
         val formats = response.getObject("streamingData").getArray("adaptiveFormats")
         val audioOnly = (0 until formats.size).mapNotNull { formats.getObject(it) }
@@ -149,7 +149,7 @@ object AudioEndpointResolver {
         val nonDrc = audioOnly.filterNot { it.getBoolean("isDrc", false) }.ifEmpty { audioOnly }
         val candidates = nonDrc.mapNotNull { runCatching { buildCandidate(trackId, it, nonce) }.getOrNull() }
         val chosen = selectByQuality(candidates, level, { it.kbps }, { it.isOpus })
-            ?: throw IOException("No suitable audio stream")
+            ?: throw IOException("مفيش مسار صوت مناسب")
         return toEndpoint(chosen, usedFastPath = true)
     }
 
@@ -192,7 +192,7 @@ object AudioEndpointResolver {
             )
         }
         val chosen = selectByQuality(candidates, level, { it.kbps }, { it.isOpus })
-            ?: throw IOException("No playable audio stream for $trackId")
+            ?: throw IOException("مفيش مسار صوت قابل للتشغيل لـ $trackId")
         return toEndpoint(chosen, usedFastPath = false)
     }
 

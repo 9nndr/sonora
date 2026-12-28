@@ -112,7 +112,7 @@ class SoundProcessor {
     companion object {
         private const val TAG = "SoundProcessor"
         const val PRESET_SPATIAL_BOOST = "SpatialBoost"
-        val PRESETS = listOf("Flat", "Bass boost", "Vocal", "Treble", "Rock", "Pop", "Acoustic")
+        val PRESETS = listOf("Flat", "تقوية الباس", "Vocal", "Treble", "Rock", "Pop", "Acoustic")
 
         private const val SPATIAL_BASS = 850
         private const val SPATIAL_STAGE = 700
@@ -121,7 +121,7 @@ class SoundProcessor {
         fun presetCurve(name: String, bands: DeviceBands): List<Int> = bands.centersHz.map { hz ->
             val db = when (name) {
                 PRESET_SPATIAL_BOOST -> interpolate(hz, 9.0, -1.5, 1.0, 5.0, 7.0)
-                "Bass boost" -> interpolate(hz, 8.0, 3.0, 0.0, 0.0, 0.0)
+                "تقوية الباس" -> interpolate(hz, 8.0, 3.0, 0.0, 0.0, 0.0)
                 "Vocal" -> interpolate(hz, -2.0, 0.0, 4.0, 5.0, 2.0)
                 "Treble" -> interpolate(hz, 0.0, 0.0, 0.0, 4.0, 8.0)
                 "Rock" -> interpolate(hz, 5.0, -1.0, -2.0, 3.0, 5.0)

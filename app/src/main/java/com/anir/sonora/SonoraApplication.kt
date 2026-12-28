@@ -21,7 +21,7 @@ class SonoraApplication : Application(), ImageLoaderFactory {
         // The report screen's process needs none of the app, and must stay up if startup is broken.
         if (isReportProcess()) return
         ErrorReporter.install(this)
-        ErrorReporter.log("app", "Started")
+        ErrorReporter.log("app", "بدأ")
         container = SonoraContainer(this)
         engine = EngineBridge(container)
     }

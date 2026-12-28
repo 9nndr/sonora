@@ -77,7 +77,7 @@ class ImporterViewModel : ViewModel() {
     val results = mutableStateListOf<PlaylistImporter.MatchResult>()
     val checked = mutableStateListOf<Boolean>()
 
-    fun importUrl(importer: PlaylistImporter, url: String) = execute("Reading playlist link…", importer) {
+    fun importUrl(importer: PlaylistImporter, url: String) = execute("بيقرا رابط القائمة…", importer) {
         importer.loadFromUrl(url)
     }
 
@@ -99,7 +99,7 @@ class ImporterViewModel : ViewModel() {
                 val matched = source.prematched?.let { tracks ->
                     tracks.map { PlaylistImporter.MatchResult(PlaylistImporter.IncomingTrack(it.title, it.artist), it, true) }
                 } ?: importer.matchAll(source.items) { done, total ->
-                    phase = Phase.Processing("Matching on YouTube Music…", done, total)
+                    phase = Phase.Processing("بيدوّر عليها في يوتيوب ميوزيك…", done, total)
                 }
                 results.clear()
                 results += matched
@@ -109,7 +109,7 @@ class ImporterViewModel : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error = e.message ?: "Import failed"
+                error = e.message ?: "الاستيراد فشل"
                 phase = Phase.Input
             }
         }
@@ -145,14 +145,14 @@ fun PlaylistImportScreen(onBack: () -> Unit) {
     }
 
     Column(Modifier.fillMaxSize().padding(bottom = LocalDockPadding.current)) {
-        SonoraHeader("Import Playlist", onBack)
+        SonoraHeader("استيراد قائمة تشغيل", onBack)
 
         when (val phase = vm.phase) {
             ImporterViewModel.Phase.Input -> Column(
                 Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                ImportSectionCard("From a link") {
+                ImportSectionCard("من رابط") {
                     Text("الصق رابط قائمة سبوتيفاي أو يوتيوب ميوزيك عامة.", style = MaterialTheme.typography.bodyMedium, color = sonoraPalette.textSecondary)
                     OutlinedTextField(
                         value = urlInput,
@@ -164,7 +164,7 @@ fun PlaylistImportScreen(onBack: () -> Unit) {
                     )
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         ActionPillButton("لصق", Modifier.weight(1f)) { clipboard.getText()?.text?.let { urlInput = it } }
-                        ActionPillButton("Import link", Modifier.weight(1.4f), primary = true, enabled = urlInput.isNotBlank()) {
+                        ActionPillButton("استورد الرابط", Modifier.weight(1.4f), primary = true, enabled = urlInput.isNotBlank()) {
                             focus.clearFocus()
                             vm.importUrl(container.importer, urlInput.trim())
                         }
@@ -172,9 +172,9 @@ fun PlaylistImportScreen(onBack: () -> Unit) {
                 }
                 vm.error?.let { Text(it, color = sonoraPalette.danger, style = MaterialTheme.typography.bodyMedium) }
 
-                ImportSectionCard("From a CSV or text file") {
-                    Text("Choose a CSV export (TuneMyMusic, Soundiiz, Exportify) or a plain text list with \"Song - Artist\" per line.", style = MaterialTheme.typography.bodyMedium, color = sonoraPalette.textSecondary)
-                    ActionPillButton("Choose file", Modifier.fillMaxWidth()) {
+                ImportSectionCard("من ملف CSV أو نص") {
+                    Text("اختار ملف CSV من (TuneMyMusic أو Soundiiz أو Exportify) أو قائمة نص عادية \"أغنية - فنان\" كل سطر.", style = MaterialTheme.typography.bodyMedium, color = sonoraPalette.textSecondary)
+                    ActionPillButton("اختار ملف", Modifier.fillMaxWidth()) {
                         filePicker.launch(arrayOf("text/*", "application/csv", "application/octet-stream"))
                     }
                 }
@@ -207,7 +207,7 @@ fun PlaylistImportScreen(onBack: () -> Unit) {
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                                 if (unsureCount > 0) {
-                                    Text("$unsureCount marked \"check\" might be a different version.", style = MaterialTheme.typography.bodySmall, color = sonoraPalette.textSecondary)
+                                    Text("$unsureCount متعلّمين \"راجع\" وممكن يكونوا نسخة تانية.", style = MaterialTheme.typography.bodySmall, color = sonoraPalette.textSecondary)
                                 }
                             }
                         }
@@ -253,8 +253,8 @@ fun PlaylistImportScreen(onBack: () -> Unit) {
                     }
                     HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = sonoraPalette.border)
                     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        ActionPillButton("Reset", Modifier.weight(1f)) { vm.reset() }
-                        ActionPillButton("Save ($selectedCount)", Modifier.weight(1.5f), primary = true, enabled = selectedCount > 0) {
+                        ActionPillButton("تصفير", Modifier.weight(1f)) { vm.reset() }
+                        ActionPillButton("حفظ ($selectedCount)", Modifier.weight(1.5f), primary = true, enabled = selectedCount > 0) {
                             val tracks = vm.results.indices.filter { vm.checked[it] }.mapNotNull { vm.results[it].track }
                             if (tracks.isEmpty()) {
                                 Toast.makeText(context, "اختار أغنية واحدة على الأقل", Toast.LENGTH_SHORT).show()
@@ -287,4 +287,4 @@ private fun queryDisplayName(context: Context, uri: Uri): String = runCatching {
     context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
         if (cursor.moveToFirst()) cursor.getString(0) else null
     }
-}.getOrNull() ?: "Imported playlist"
+}.getOrNull() ?: "قائمة مستوردة"

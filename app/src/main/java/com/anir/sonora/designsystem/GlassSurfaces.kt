@@ -191,7 +191,7 @@ fun SonoraHeader(title: String, onBack: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        GlassIconButton(Icons.AutoMirrored.Filled.ArrowBack, "Back", onClick = onBack)
+        GlassIconButton(Icons.AutoMirrored.Filled.ArrowBack, "رجوع", onClick = onBack)
         Text(title, style = MaterialTheme.typography.headlineMedium, maxLines = 1)
     }
 }

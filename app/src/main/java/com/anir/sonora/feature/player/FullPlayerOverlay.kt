@@ -197,17 +197,17 @@ fun FloatingMiniPlayer(onExpand: () -> Unit, modifier: Modifier = Modifier) {
             }
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(SonoraIcons.Previous, "Previous", tint = sonoraPalette.textSecondary, modifier = Modifier.size(36.dp).clip(CircleShape).clickable(onClick = engine::skipPrevious).padding(8.dp))
+                    Icon(SonoraIcons.Previous, "السابق", tint = sonoraPalette.textSecondary, modifier = Modifier.size(36.dp).clip(CircleShape).clickable(onClick = engine::skipPrevious).padding(8.dp))
                     PrimaryPlayButton(
                         icon = if (engine.isPlaying) SonoraIcons.Pause else SonoraIcons.Play,
-                        description = if (engine.isPlaying) "Pause" else "Play",
+                        description = if (engine.isPlaying) "إيقاف مؤقت" else "تشغيل",
                         size = 42.dp,
                         content = if (engine.isBuffering) {
                             { CircularProgressIndicator(Modifier.size(18.dp), color = sonoraPalette.onAccent, strokeWidth = 2.dp) }
                         } else null,
                         onClick = engine::togglePlayPause,
                     )
-                    Icon(SonoraIcons.Next, "Next", tint = sonoraPalette.textSecondary, modifier = Modifier.size(36.dp).clip(CircleShape).clickable(onClick = engine::skipNext).padding(8.dp))
+                    Icon(SonoraIcons.Next, "التالي", tint = sonoraPalette.textSecondary, modifier = Modifier.size(36.dp).clip(CircleShape).clickable(onClick = engine::skipNext).padding(8.dp))
                 }
             }
         }
@@ -228,11 +228,11 @@ private fun rememberQualityBadge(track: Track, quality: AudioQuality): String? {
         value = null
         repeat(30) {
             if (container.offlineManager.localUri(track.id) != null) {
-                value = "OFFLINE"
+                value = "محفوظ"
                 return@produceState
             }
             if (withContext(Dispatchers.IO) { StreamCache.completeKey(context, track.id) } != null) {
-                value = "CACHED"
+                value = "محفوظ"
                 return@produceState
             }
             container.resolver.peek(track.id)?.let {
@@ -280,11 +280,11 @@ fun FullPlayerOverlay(onCollapse: () -> Unit) {
             AmbientBackdrop(tint = accent)
             Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 22.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    GlassIconButton(Icons.Default.KeyboardArrowDown, "Collapse player", onClick = onCollapse)
+                    GlassIconButton(Icons.Default.KeyboardArrowDown, "اقفل المشغّل", onClick = onCollapse)
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         ValueBadge(badge ?: "بث")
                     }
-                    GlassIconButton(Icons.Default.MoreVert, "More actions") { openMenu(TrackMenuRequest(track, null)) }
+                    GlassIconButton(Icons.Default.MoreVert, "خيارات أكتر") { openMenu(TrackMenuRequest(track, null)) }
                 }
 
                 Spacer(Modifier.height(14.dp))
@@ -323,7 +323,7 @@ fun FullPlayerOverlay(onCollapse: () -> Unit) {
                     }
                     GlassIconButton(
                         icon = if (isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                        description = if (isLiked) "Unlike" else "Like",
+                        description = if (isLiked) "شيل الإعجاب" else "إعجاب",
                         size = 48.dp,
                         tint = if (isLiked) sonoraPalette.danger else sonoraPalette.textPrimary,
                     ) { container.vault.toggleLike(track) }
@@ -350,18 +350,18 @@ fun FullPlayerOverlay(onCollapse: () -> Unit) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            SonoraIcons.Shuffle, "Shuffle",
+                            SonoraIcons.Shuffle, "عشوائي",
                             tint = if (engine.shuffleEnabled) sonoraPalette.accentText else sonoraPalette.textSecondary,
                             modifier = Modifier.size(44.dp).clip(CircleShape).clickable(onClick = engine::toggleShuffle).padding(10.dp),
                         )
                         Icon(
-                            SonoraIcons.Previous, "Previous",
+                            SonoraIcons.Previous, "السابق",
                             tint = sonoraPalette.textPrimary,
                             modifier = Modifier.size(52.dp).clip(CircleShape).clickable(onClick = engine::skipPrevious).padding(10.dp),
                         )
                         PrimaryPlayButton(
                             icon = if (engine.isPlaying) SonoraIcons.Pause else SonoraIcons.Play,
-                            description = if (engine.isPlaying) "Pause" else "Play",
+                            description = if (engine.isPlaying) "إيقاف مؤقت" else "تشغيل",
                             size = 68.dp,
                             content = if (engine.isBuffering) {
                                 { CircularProgressIndicator(Modifier.size(28.dp), color = sonoraPalette.onAccent, strokeWidth = 3.dp) }
@@ -369,7 +369,7 @@ fun FullPlayerOverlay(onCollapse: () -> Unit) {
                             onClick = engine::togglePlayPause,
                         )
                         Icon(
-                            SonoraIcons.Next, "Next",
+                            SonoraIcons.Next, "التالي",
                             tint = sonoraPalette.textPrimary,
                             modifier = Modifier.size(52.dp).clip(CircleShape).clickable(onClick = engine::skipNext).padding(10.dp),
                         )
@@ -403,8 +403,8 @@ fun FullPlayerOverlay(onCollapse: () -> Unit) {
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    UtilityChip("Queue", active = false, modifier = Modifier.weight(1f)) { showQueue = true }
-                    UtilityChip("Share", active = false, modifier = Modifier.weight(1f)) { shareTrackLink(context, track) }
+                    UtilityChip("قائمة التشغيل", active = false, modifier = Modifier.weight(1f)) { showQueue = true }
+                    UtilityChip("مشاركة", active = false, modifier = Modifier.weight(1f)) { shareTrackLink(context, track) }
                 }
                 Spacer(Modifier.height(8.dp))
             }
@@ -457,10 +457,10 @@ private fun QueueScreen(accent: Color, onBack: () -> Unit) {
         AmbientBackdrop(tint = accent)
         Column(Modifier.fillMaxSize().systemBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                GlassIconButton(Icons.AutoMirrored.Filled.ArrowBack, "Back", onClick = onBack)
+                GlassIconButton(Icons.AutoMirrored.Filled.ArrowBack, "رجوع", onClick = onBack)
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     Text("قائمة التشغيل", style = MaterialTheme.typography.headlineSmall)
-                    Text("${queue.size} tracks", style = MaterialTheme.typography.bodySmall, color = sonoraPalette.textSecondary)
+                    Text("${queue.size} أغنية", style = MaterialTheme.typography.bodySmall, color = sonoraPalette.textSecondary)
                 }
                 if (current < queue.size - 1) {
                     TextButton(onClick = engine::clearUpcoming) { Text("مسح اللي جاي", color = sonoraPalette.accentText) }
@@ -487,7 +487,7 @@ private fun QueueScreen(accent: Color, onBack: () -> Unit) {
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                if (idx == current) "Playing now" else track.artist,
+                                if (idx == current) "بيتشغّل دلوقتي" else track.artist,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = sonoraPalette.textSecondary,
                                 maxLines = 1,
@@ -495,9 +495,9 @@ private fun QueueScreen(accent: Color, onBack: () -> Unit) {
                             )
                         }
                         if (idx != current) {
-                            QueueRowButton(Icons.Default.KeyboardArrowUp, "Move up", enabled = idx > 0) { engine.moveItem(idx, idx - 1) }
-                            QueueRowButton(Icons.Default.KeyboardArrowDown, "Move down", enabled = idx < queue.lastIndex) { engine.moveItem(idx, idx + 1) }
-                            QueueRowButton(Icons.Default.Close, "Remove", enabled = true) { engine.removeAtIndex(idx) }
+                            QueueRowButton(Icons.Default.KeyboardArrowUp, "طلّع لفوق", enabled = idx > 0) { engine.moveItem(idx, idx - 1) }
+                            QueueRowButton(Icons.Default.KeyboardArrowDown, "نزّل لتحت", enabled = idx < queue.lastIndex) { engine.moveItem(idx, idx + 1) }
+                            QueueRowButton(Icons.Default.Close, "حذف", enabled = true) { engine.removeAtIndex(idx) }
                         }
                     }
                 }
@@ -509,22 +509,22 @@ private fun QueueScreen(accent: Color, onBack: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    SonoraIcons.Shuffle, "Shuffle",
+                    SonoraIcons.Shuffle, "عشوائي",
                     tint = if (engine.shuffleEnabled) sonoraPalette.accentText else sonoraPalette.textSecondary,
                     modifier = Modifier.size(44.dp).clip(CircleShape).clickable(onClick = engine::toggleShuffle).padding(10.dp),
                 )
                 Icon(
-                    SonoraIcons.Previous, "Previous",
+                    SonoraIcons.Previous, "السابق",
                     modifier = Modifier.size(52.dp).clip(CircleShape).clickable(onClick = engine::skipPrevious).padding(10.dp),
                 )
                 PrimaryPlayButton(
                     icon = if (engine.isPlaying) SonoraIcons.Pause else SonoraIcons.Play,
-                    description = if (engine.isPlaying) "Pause" else "Play",
+                    description = if (engine.isPlaying) "إيقاف مؤقت" else "تشغيل",
                     size = 60.dp,
                     onClick = engine::togglePlayPause,
                 )
                 Icon(
-                    SonoraIcons.Next, "Next",
+                    SonoraIcons.Next, "التالي",
                     modifier = Modifier.size(52.dp).clip(CircleShape).clickable(onClick = engine::skipNext).padding(10.dp),
                 )
                 Icon(
