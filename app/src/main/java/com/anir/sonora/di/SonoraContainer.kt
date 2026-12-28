@@ -4,6 +4,7 @@ import android.content.Context
 import com.anir.sonora.core.common.AiMusicFilter
 import com.anir.sonora.core.network.AudioEndpointResolver
 import com.anir.sonora.core.network.HttpBridge
+import com.anir.sonora.core.network.InnerTubeSession
 import com.anir.sonora.core.network.MusicCatalog
 import com.anir.sonora.core.network.PlaylistImporter
 import com.anir.sonora.core.storage.BackupManager
@@ -38,6 +39,7 @@ class SonoraContainer(context: Context) {
         .build()
 
     init {
+        InnerTubeSession.install(appContext, httpClient)
         val locale = Locale.getDefault()
         NewPipe.init(
             HttpBridge(httpClient),

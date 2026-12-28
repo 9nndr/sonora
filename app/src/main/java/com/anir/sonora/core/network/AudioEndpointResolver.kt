@@ -217,15 +217,20 @@ object AudioEndpointResolver {
         return if (c.kbps > 0) "$codec ${c.kbps}K" else codec
     }
 
-    private fun headersForUrl(url: String): Map<String, String> = when {
-        YoutubeParsingHelper.isVisionOsStreamingUrl(url) ->
-            mapOf("User-Agent" to YoutubeParsingHelper.getVisionOsUserAgent(null))
-        YoutubeParsingHelper.isWebStreamingUrl(url) -> mapOf(
-            "User-Agent" to HttpBridge.DESKTOP_USER_AGENT,
-            "Origin" to "https://www.youtube.com",
-            "Referer" to "https://www.youtube.com/",
-        )
-        else -> mapOf("User-Agent" to HttpBridge.DESKTOP_USER_AGENT)
+    private fun headersForUrl(url: String): Map<String, String> {
+        val base = when {
+            YoutubeParsingHelper.isVisionOsStreamingUrl(url) ->
+                mapOf("User-Agent" to YoutubeParsingHelper.getVisionOsUserAgent(null))
+            YoutubeParsingHelper.isWebStreamingUrl(url) -> mapOf(
+                "User-Agent" to HttpBridge.DESKTOP_USER_AGENT,
+                "Origin" to "https://www.youtube.com",
+                "Referer" to "https://www.youtube.com/",
+            )
+            else -> mapOf("User-Agent" to HttpBridge.DESKTOP_USER_AGENT)
+        }
+        // The stream request carries the same session identity as the search request: a URL minted
+        // for one visitor and opened by another is refused with 403.
+        return base + InnerTubeSession.headers(url)
     }
 
     private fun parseExpiryMs(url: String): Long {
