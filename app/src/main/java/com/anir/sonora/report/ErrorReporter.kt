@@ -92,6 +92,7 @@ object ErrorReporter {
     }
 
     /** Everything known: device state now, the last crash and the event history. */
+    @Suppress("DEPRECATION")
     fun fullReport(context: Context): String = buildString {
         appendLine("=== تقرير أخطاء سونورا ===")
         appendLine(deviceInfo(context))
@@ -122,7 +123,7 @@ object ErrorReporter {
     private fun deviceInfo(context: Context): String = buildString {
         val info = runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull()
         appendLine("وقت التقرير: ${now()}")
-        appendLine("التطبيق: ${context.packageName} ${info?.versionName}")
+        appendLine("التطبيق: ${context.packageName} ${info?.versionName} (كود البناء ${info?.versionCode ?: 0})")
         appendLine("الجهاز: ${Build.MANUFACTURER} ${Build.MODEL}")
         appendLine("أندرويد: ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})")
         appendLine("المعمارية: ${Build.SUPPORTED_ABIS.joinToString()}")

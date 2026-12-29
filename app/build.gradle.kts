@@ -23,7 +23,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = buildNumber
-        versionName = "1.1.0"
+        versionName = "1.1.0 (build $buildNumber)"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         buildConfigField("String", "RELEASES_URL", "\"${releaseUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
         buildConfigField("String", "GITHUB_REPO", "\"${(System.getenv("GITHUB_REPOSITORY") ?: "").replace("\\", "\\\\").replace("\"", "\\\"")}\"")
