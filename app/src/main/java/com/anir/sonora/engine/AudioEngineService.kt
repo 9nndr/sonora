@@ -360,6 +360,10 @@ class AudioEngineService : MediaSessionService() {
 
         override fun onTimelineChanged(timeline: Timeline, reason: Int) = extendRadioIfNeeded()
 
+        override fun onRepeatModeChanged(repeatMode: Int) = extendRadioIfNeeded()
+
+        override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) = extendRadioIfNeeded()
+
         override fun onPlaybackStateChanged(playbackState: Int) {
             if (playbackState == Player.STATE_READY) {
                 val id = exo.currentMediaItem?.mediaId
@@ -368,13 +372,6 @@ class AudioEngineService : MediaSessionService() {
                     ErrorReporter.log("timing", "ready in ${System.currentTimeMillis() - started} ms for $id")
                 }
             }
-        }
-
-        override fun onRepeatModeChanged(repeatMode: Int) = extendRadioIfNeeded()
-
-        override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) = extendRadioIfNeeded()
-
-        override fun onPlaybackStateChanged(playbackState: Int) {
             if (playbackState == Player.STATE_ENDED) extendRadioIfNeeded()
             watchForStall(playbackState)
         }
@@ -591,7 +588,8 @@ class AudioEngineService : MediaSessionService() {
     }
 
     private fun shouldExtendRadio(): Boolean =
-        container.vault.snapshot.value.autoplay || (exo.mediaItemCount > 0 && exo.getMediaItemAt(0).isRadioSeed())
+        RadioSwitch.enabled &&
+            (container.vault.snapshot.value.autoplay || (exo.mediaItemCount > 0 && exo.getMediaItemAt(0).isRadioSeed()))
 
     companion object {
         private val POST_PAYLOAD = byteArrayOf(0x78, 0)

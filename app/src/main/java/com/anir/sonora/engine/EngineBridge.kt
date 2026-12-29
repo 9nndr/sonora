@@ -159,6 +159,11 @@ class EngineBridge(private val container: SonoraContainer) {
 
     fun startRadio(seed: Track) = playTracks(listOf(seed), asRadio = true)
 
+    /** Off keeps a queue exactly as handed over: no radio extension, no songs from outside. */
+    fun setRadioEnabled(enabled: Boolean) {
+        RadioSwitch.enabled = enabled
+    }
+
     /** Starts random, never-ending playback; [query] picks the mood it opens with. */
     fun startEndlessMix(query: String? = null) {
         if (startingMix) return

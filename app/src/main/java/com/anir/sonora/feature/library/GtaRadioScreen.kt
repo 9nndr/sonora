@@ -233,6 +233,7 @@ fun GtaRadioScreen(onBack: () -> Unit) {
         // A row that was warmed starts from cache with no network call at all.
         val ready = GtaMatcher.cachedId(context, song)
         if (ready != null) {
+            engine.setRadioEnabled(false)
             engine.startRadio(
                 Track(
                     id = ready,
@@ -245,6 +246,7 @@ fun GtaRadioScreen(onBack: () -> Unit) {
         }
         resolving = song.key
         scope.launch {
+            engine.setRadioEnabled(false)
             val track = resolve(song)
             resolving = null
             if (track == null) {
@@ -260,6 +262,7 @@ fun GtaRadioScreen(onBack: () -> Unit) {
         val list = shown.toMutableList()
         if (list.isEmpty()) return
         if (shuffle) list.shuffle()
+        engine.setRadioEnabled(false)
         resolving = "queue"
         queued = 0
         scope.launch {
