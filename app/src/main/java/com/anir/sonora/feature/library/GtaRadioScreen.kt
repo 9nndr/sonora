@@ -296,12 +296,12 @@ fun GtaRadioScreen(onBack: () -> Unit) {
             itemsIndexed(top) { idx, song ->
                 LaunchedEffect(song.key) { coverOf(song) }
                 Column(
-                    Modifier.width(132.dp).clickable { playOne(song) },
+                    Modifier.width(104.dp).clickable { playOne(song) },
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     ArtworkImage(
                         url = covers[song.key] ?: GtaCoverCache.peek(song.key),
-                        sizeDp = 132.dp,
+                        sizeDp = 104.dp,
                         corner = 12.dp,
                     )
                     Text(
