@@ -41,7 +41,7 @@ data class VaultSnapshot(
 ) {
     /** Falls back to the old Hi-Res / Data Saver switch for vaults written before quality levels existed. */
     fun effectiveStreamQuality(): AudioQuality =
-        streamQuality ?: if (dataSaver) AudioQuality.LOWEST else AudioQuality.HIGHEST
+        streamQuality ?: if (dataSaver) AudioQuality.LOWEST else AudioQuality.MEDIUM
 
     fun isEmpty(): Boolean =
         liked.isEmpty() && playlists.isEmpty() && savedCollections.isEmpty() &&

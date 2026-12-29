@@ -415,8 +415,12 @@ class AudioEngineService : MediaSessionService() {
         val unavailable = causesOf(error).any { it is ContentNotAvailableException }
         if (!unavailable && trackRetries < MAX_TRACK_RETRIES) {
             trackRetries++
-            container.resolver.invalidate(trackId)
-            StreamCache.remove(this, trackId) // A damaged saved copy must not be replayed.
+            // First retry keeps the URL it already has: re-resolving mid-play is itself a stall of
+            // several seconds. Only a second failure invalidates and mints a new one.
+            if (trackRetries > 1) {
+                container.resolver.invalidate(trackId)
+                StreamCache.remove(this, trackId) // A damaged saved copy must not be replayed.
+            }
             trackRetryJob?.cancel()
             trackRetryJob = serviceScope.launch {
                 delay(1_000L * trackRetries)
