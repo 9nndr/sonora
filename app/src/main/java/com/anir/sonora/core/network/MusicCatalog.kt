@@ -83,7 +83,7 @@ object MusicCatalog {
                         id = it.id,
                         title = it.title,
                         artist = it.artist,
-                        durationSec = it.durationSec.toLong(),
+                        durationSec = if (it.durationSec > 0) it.durationSec.toLong() else -1L,
                         artworkUrl = it.artworkUrl,
                     )
                 }
