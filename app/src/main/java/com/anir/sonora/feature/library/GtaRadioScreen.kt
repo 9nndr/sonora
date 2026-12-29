@@ -44,6 +44,7 @@ import com.anir.sonora.core.model.Track
 import com.anir.sonora.designsystem.ActionPillButton
 import com.anir.sonora.designsystem.ArtworkImage
 import com.anir.sonora.designsystem.LocalContainer
+import com.anir.sonora.designsystem.LocalDockPadding
 import com.anir.sonora.designsystem.LocalEngine
 import com.anir.sonora.designsystem.SonoraHeader
 import com.anir.sonora.designsystem.SonoraPill
@@ -368,7 +369,7 @@ fun GtaRadioScreen(onBack: () -> Unit) {
             }
         }
 
-        LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 24.dp + LocalDockPadding.current)) {
             itemsIndexed(shown, key = { idx, song -> "${song.key}|$idx" }) { idx, song ->
                 LaunchedEffect(song.key) { coverOf(song) }
                 Row(

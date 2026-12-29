@@ -152,6 +152,9 @@ object GtaMatcher {
             val pick = results.firstOrNull { titleMatches(wantedTitle, it.title) } ?: results.firstOrNull()
             if (pick?.artworkUrl != null) return@withContext pick.artworkUrl
         }
-        null
+        // Last try: the bare title, so an obscure credit still gets a cover when the song exists.
+        runCatching {
+            catalog.searchCombined(wantedTitle).tracks.firstOrNull { it.artworkUrl != null }?.artworkUrl
+        }.getOrNull()
     }
 }
