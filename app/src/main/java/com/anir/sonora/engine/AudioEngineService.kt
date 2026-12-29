@@ -522,10 +522,16 @@ class AudioEngineService : MediaSessionService() {
     }
 
     private fun prefetchUpcoming() {
+        // Warm several links ahead, not just the next one: starting a song then costs no network
+        // call at all, which is what makes the start feel instant instead of merely quick.
         val nextIdx = exo.nextMediaItemIndex.takeIf { it != C.INDEX_UNSET } ?: return
-        val nextId = exo.getMediaItemAt(nextIdx).mediaId
-        if (container.offlineManager.localUri(nextId) != null) return
-        container.resolver.prefetch(nextId)
+        val last = (nextIdx + TRACKS_AHEAD - 1).coerceAtMost(exo.mediaItemCount - 1)
+        for (i in nextIdx..last) {
+            if (i < 0 || i >= exo.mediaItemCount) continue
+            val id = exo.getMediaItemAt(i).mediaId
+            if (container.offlineManager.localUri(id) != null) continue
+            container.resolver.prefetch(id)
+        }
     }
 
     private fun updateCache(track: Track) {
