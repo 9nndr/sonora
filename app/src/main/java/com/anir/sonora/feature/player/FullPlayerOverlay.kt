@@ -96,6 +96,7 @@ import com.anir.sonora.designsystem.glassCard
 import com.anir.sonora.designsystem.rememberArtworkAccent
 import com.anir.sonora.designsystem.shareTrackLink
 import com.anir.sonora.designsystem.sonoraPalette
+import com.anir.sonora.engine.RadioSwitch
 import com.anir.sonora.engine.StreamCache
 import com.anir.sonora.navigation.Destination
 import com.anir.sonora.navigation.LocalRouter
@@ -462,6 +463,7 @@ private fun QueueScreen(accent: Color, onBack: () -> Unit) {
                     Text("قائمة التشغيل", style = MaterialTheme.typography.headlineSmall)
                     Text("${queue.size} أغنية", style = MaterialTheme.typography.bodySmall, color = sonoraPalette.textSecondary)
                 }
+                RadioToggleChip()
                 if (current < queue.size - 1) {
                     TextButton(onClick = engine::clearUpcoming) { Text("مسح اللي جاي", color = sonoraPalette.accentText) }
                 }
@@ -545,4 +547,30 @@ private fun QueueRowButton(icon: ImageVector, description: String, enabled: Bool
         tint = sonoraPalette.textSecondary.copy(alpha = if (enabled) 1f else 0.3f),
         modifier = Modifier.size(36.dp).clip(CircleShape).clickable(enabled = enabled, onClick = onClick).padding(6.dp),
     )
+}
+
+/** Radio on/off: on lets the queue grow with related songs, off keeps it exactly as it is. */
+@Composable
+private fun RadioToggleChip() {
+    val engine = LocalEngine.current
+    val palette = sonoraPalette
+    var on by remember { mutableStateOf(RadioSwitch.enabled) }
+    Row(
+        Modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (on) palette.accent.copy(alpha = 0.18f) else palette.surface)
+            .clickable {
+                on = !on
+                RadioSwitch.enabled = on
+                engine.setRadioEnabled(on)
+            }
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            if (on) "راديو شغال" else "راديو مقفول",
+            style = MaterialTheme.typography.labelMedium,
+            color = if (on) palette.accentText else palette.textSecondary,
+        )
+    }
 }
