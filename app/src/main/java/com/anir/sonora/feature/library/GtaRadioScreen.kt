@@ -34,6 +34,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -163,6 +164,15 @@ private object GtaCoverCache {
     }
 }
 
+/** Survives leaving the screen: the filter, the mode and the scroll position come back as they were. */
+private object GtaUiState {
+    var filter: String? = null
+    var topOnly: Boolean = false
+    var scrollIndex: Int = 0
+    val covers = androidx.compose.runtime.mutableStateMapOf<String, String>()
+    var warmed: Boolean = false
+}
+
 @Composable
 fun GtaRadioScreen(onBack: () -> Unit) {
     val container = LocalContainer.current
@@ -173,16 +183,27 @@ fun GtaRadioScreen(onBack: () -> Unit) {
     val stations = remember { GtaRadioData.load(context) }
     val all = remember(stations) { stations.flatMap { it.songs } }
     val top = remember { GtaRadioData.loadTop(context) }
-    var topOnly by remember { mutableStateOf(false) }
+    var topOnly by remember { mutableStateOf(GtaUiState.topOnly) }
     var menuOpen by remember { mutableStateOf(false) }
-    var filter by remember { mutableStateOf<String?>(null) }
+    var filter by remember { mutableStateOf(GtaUiState.filter) }
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState(
+        initialFirstVisibleItemIndex = GtaUiState.scrollIndex,
+    )
     var resolving by remember { mutableStateOf<String?>(null) }
     var queued by remember { mutableStateOf(0) }
-    val covers = remember { mutableStateMapOf<String, String>() }
+    val covers = GtaUiState.covers
 
     LaunchedEffect(Unit) {
         GtaCoverCache.load(context)
-        GtaCoverCache.persist(context)
+    }
+    // Keep the filter, the mode and the position for the next visit.
+    LaunchedEffect(filter, topOnly) {
+        GtaUiState.filter = filter
+        GtaUiState.topOnly = topOnly
+        GtaUiState.scrollIndex = 0
+    }
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.firstVisibleItemIndex }.collect { GtaUiState.scrollIndex = it }
     }
 
     val shown = remember(stations, filter, topOnly, top) {
@@ -382,7 +403,7 @@ fun GtaRadioScreen(onBack: () -> Unit) {
             }
         }
 
-        LazyColumn(contentPadding = PaddingValues(bottom = 24.dp + LocalDockPadding.current)) {
+        LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 24.dp + LocalDockPadding.current)) {
             itemsIndexed(shown, key = { idx, song -> "${song.key}|$idx" }) { idx, song ->
                 LaunchedEffect(song.key) {
                     coverOf(song)
