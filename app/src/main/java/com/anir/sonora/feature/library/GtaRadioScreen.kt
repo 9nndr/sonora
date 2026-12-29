@@ -3,11 +3,7 @@ package com.anir.sonora.feature.library
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.clickable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -15,16 +11,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,13 +33,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.anir.sonora.core.model.Track
+import com.anir.sonora.engine.QueueFeeder
 import com.anir.sonora.designsystem.ActionPillButton
 import com.anir.sonora.designsystem.ArtworkImage
 import com.anir.sonora.designsystem.LocalContainer
 import com.anir.sonora.designsystem.LocalDockPadding
 import com.anir.sonora.designsystem.LocalEngine
 import com.anir.sonora.designsystem.SonoraHeader
-import com.anir.sonora.designsystem.SonoraPill
 import com.anir.sonora.designsystem.sonoraPalette
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -167,9 +158,11 @@ private object GtaCoverCache {
     }
 }
 
-/** Survives leaving the screen: the filter, the mode and the scroll position come back as they were. */
+/** How many songs are resolved before playback starts; the rest follow from the feeder. */
+private const val START_BATCH = 8
+
+/** Survives leaving the screen: the mode and the scroll position come back as they were. */
 private object GtaUiState {
-    var filter: String? = null
     var topOnly: Boolean = false
     var scrollIndex: Int = 0
     val covers = androidx.compose.runtime.mutableStateMapOf<String, String>()
@@ -187,8 +180,6 @@ fun GtaRadioScreen(onBack: () -> Unit) {
     val all = remember(stations) { stations.flatMap { it.songs } }
     val top = remember { GtaRadioData.loadTop(context) }
     var topOnly by remember { mutableStateOf(GtaUiState.topOnly) }
-    var menuOpen by remember { mutableStateOf(false) }
-    var filter by remember { mutableStateOf(GtaUiState.filter) }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState(
         initialFirstVisibleItemIndex = GtaUiState.scrollIndex,
     )
@@ -202,9 +193,8 @@ fun GtaRadioScreen(onBack: () -> Unit) {
         GtaCoverCache.load(context)
         GtaCoverCache.all().forEach { (key, url) -> if (!covers.containsKey(key)) covers[key] = url }
     }
-    // Keep the filter, the mode and the position for the next visit.
-    LaunchedEffect(filter, topOnly) {
-        GtaUiState.filter = filter
+    // Keep the mode and the position for the next visit.
+    LaunchedEffect(topOnly) {
         GtaUiState.topOnly = topOnly
         GtaUiState.scrollIndex = 0
     }
@@ -212,13 +202,8 @@ fun GtaRadioScreen(onBack: () -> Unit) {
         snapshotFlow { listState.firstVisibleItemIndex }.collect { GtaUiState.scrollIndex = it }
     }
 
-    val shown = remember(stations, filter, topOnly, top) {
-        when {
-            topOnly -> top
-            filter == null -> all
-            else -> stations.firstOrNull { it.name == filter }?.songs.orEmpty()
-        }
-    }
+    // One continuous list of every song in the file's own order; the famous row is a view on it.
+    val shown = if (topOnly) top else all
 
     suspend fun resolve(song: RadioSong): Track? {
         val track = GtaMatcher.resolve(context, container.catalog, song)
@@ -272,21 +257,25 @@ fun GtaRadioScreen(onBack: () -> Unit) {
         resolving = "queue"
         queued = 0
         scope.launch {
-            var started = false
-            for (song in list) {
-                val track = resolve(song) ?: continue
-                if (!started) {
-                    engine.playTracks(listOf(track), asRadio = false)
-                    started = true
-                } else {
-                    engine.addToQueue(track)
-                }
-                queued++
-                if (queued >= 40) break
+            val rest = list.iterator()
+            val first = ArrayList<Track>()
+            while (first.size < START_BATCH && rest.hasNext()) {
+                resolve(rest.next())?.let { first.add(it); queued++ }
+            }
+            if (first.isEmpty()) {
+                resolving = null
+                Toast.makeText(context, "مش لاقي أغاني في القسم ده", Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            engine.playTracks(first, asRadio = false)
+            // The rest of the same list, in the same order, handed to the player only when it
+            // needs them. No radio: nothing is fetched from outside this list, and playback keeps
+            // going after he leaves the screen.
+            QueueFeeder.next = {
+                if (rest.hasNext()) resolve(rest.next()) else null
             }
             resolving = null
             GtaCoverCache.persist(context)
-            if (!started) Toast.makeText(context, "مش لاقي أغاني في القسم ده", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -295,7 +284,7 @@ fun GtaRadioScreen(onBack: () -> Unit) {
 
         Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                "${all.size} أغنية · ${stations.size} محطة",
+                "${all.size} أغنية",
                 style = MaterialTheme.typography.bodyMedium,
                 color = sonoraPalette.textSecondary,
             )
@@ -328,7 +317,6 @@ fun GtaRadioScreen(onBack: () -> Unit) {
             )
             ActionPillButton(if (topOnly) "رجوع للكل" else "شوف الكل") {
                 topOnly = !topOnly
-                filter = null
             }
         }
 
@@ -360,54 +348,6 @@ fun GtaRadioScreen(onBack: () -> Unit) {
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                }
-            }
-        }
-
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box {
-                SonoraPill(
-                    label = filter ?: "الكل",
-                    selected = true,
-                    modifier = Modifier.widthIn(max = 220.dp),
-                ) { menuOpen = true }
-                DropdownMenu(
-                    expanded = menuOpen,
-                    onDismissRequest = { menuOpen = false },
-                ) {
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                "الكل",
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        },
-                        leadingIcon = {
-                            if (filter == null) Icon(Icons.Default.Check, null, modifier = Modifier.size(18.dp))
-                        },
-                        onClick = { filter = null; topOnly = false; menuOpen = false },
-                    )
-                    stations.forEach { st ->
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    st.name,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
-                            },
-                            leadingIcon = {
-                                if (filter == st.name) Icon(Icons.Default.Check, null, modifier = Modifier.size(18.dp))
-                            },
-                            onClick = { filter = st.name; topOnly = false; menuOpen = false },
-                        )
-                    }
                 }
             }
         }
@@ -445,7 +385,7 @@ fun GtaRadioScreen(onBack: () -> Unit) {
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            if (song.artist.isBlank()) song.station else "${song.artist} · ${song.station}",
+                            song.artist,
                             style = MaterialTheme.typography.bodySmall,
                             color = sonoraPalette.textSecondary,
                             maxLines = 1,

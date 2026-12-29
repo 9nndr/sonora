@@ -146,6 +146,8 @@ class EngineBridge(private val container: SonoraContainer) {
         playlistId: String? = null,
     ) {
         if (tracks.isEmpty()) return
+        // A new queue ends any fixed list that was feeding the player, so the two never mix.
+        QueueFeeder.clear()
         PlaybackTiming.mark()
         val tag = playlistId?.let { PlaylistLaunchTag(it, UUID.randomUUID().toString()) }
         val items = tracks.mapIndexed { idx, track -> track.toMediaItem(isRadioSeed = asRadio && idx == 0, playlistTag = tag) }

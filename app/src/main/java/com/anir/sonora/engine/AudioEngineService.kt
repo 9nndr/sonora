@@ -83,6 +83,7 @@ class AudioEngineService : MediaSessionService() {
     private var broadcastSessionId = C.AUDIO_SESSION_ID_UNSET
     private var queueEpoch = 0
     private var networkRetries = 0
+    private var feederJob: Job? = null
     /** How many times the stream link for the current track had to be minted again. */
     private val invalidations = HashMap<String, Int>()
 
@@ -355,6 +356,7 @@ class AudioEngineService : MediaSessionService() {
                 trackRetries = 0
                 trackRetryJob?.cancel()
             }
+            fillFromFeeder()
             ErrorReporter.log("track", "${mediaItem.mediaId} ${mediaItem.mediaMetadata.title}")
             container.vault.recordRecent(mediaItem.toTrack())
             updateNotificationButtons()
@@ -534,6 +536,27 @@ class AudioEngineService : MediaSessionService() {
         }
     }
 
+    /**
+     * Keeps a fixed list playing to its end without the radio: when few songs are left, the next
+     * ones are taken from [QueueFeeder] in order. Never runs while the radio is on, and the feeder
+     * is empty for every other queue, so this cannot pull a song from outside a list.
+     */
+    private fun fillFromFeeder() {
+        if (RadioSwitch.enabled) return
+        val feeder = QueueFeeder.next ?: return
+        val remaining = exo.mediaItemCount - exo.currentMediaItemIndex - 1
+        if (remaining > FEEDER_LOW_WATER) return
+        if (feederJob?.isActive == true) return
+        feederJob = serviceScope.launch {
+            var added = 0
+            while (added < FEEDER_BATCH) {
+                val track = runCatching { feeder() }.getOrNull() ?: break
+                exo.addMediaItem(track.toMediaItem())
+                added++
+            }
+        }
+    }
+
     private fun updateCache(track: Track) {
         val limit = container.vault.snapshot.value.cacheLimitMb * 1024L * 1024
         serviceScope.launch(Dispatchers.IO) {
@@ -625,6 +648,8 @@ class AudioEngineService : MediaSessionService() {
         private const val ACTION_DOWNLOAD = "com.anir.sonora.DOWNLOAD"
         private const val TRACKS_AHEAD = 3
         private const val PLAYED_MEMORY = 500
+        private const val FEEDER_LOW_WATER = 3
+        private const val FEEDER_BATCH = 6
         private const val MAX_ENDLESS_ERRORS = 15
         private const val HISTORY_LIMIT = 50
         private const val MAX_CONSECUTIVE_ERRORS = 3
