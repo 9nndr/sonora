@@ -83,6 +83,14 @@ class AudioEngineService : MediaSessionService() {
     private var broadcastSessionId = C.AUDIO_SESSION_ID_UNSET
     private var queueEpoch = 0
     private var networkRetries = 0
+    /** How many times the stream link for the current track had to be minted again. */
+    private val invalidations = HashMap<String, Int>()
+
+    private fun noteInvalidation(trackId: String) {
+        invalidations[trackId] = (invalidations[trackId] ?: 0) + 1
+    }
+
+    private fun invalidationsFor(trackId: String): Int = invalidations[trackId] ?: 0
     private var networkRetryJob: Job? = null
 
     private val container get() = (application as SonoraApplication).container
@@ -415,6 +423,7 @@ class AudioEngineService : MediaSessionService() {
             // First retry keeps the URL it already has: re-resolving mid-play is itself a stall of
             // several seconds. Only a second failure invalidates and mints a new one.
             if (trackRetries > 1) {
+                noteInvalidation(trackId)
                 container.resolver.invalidate(trackId)
                 StreamCache.remove(this, trackId) // A damaged saved copy must not be replayed.
             }
@@ -459,7 +468,20 @@ class AudioEngineService : MediaSessionService() {
                 exo.playbackState == Player.STATE_BUFFERING
             if (stuck) {
                 stalledTrackId = trackId
-                ErrorReporter.log("playback", "stalled on track $trackId")
+                // Everything needed to tell a slow network from a bad link: how much was buffered,
+                // how many times this track was retried or re-resolved, and the byte rate in use.
+                val audio = exo.currentTracks.groups
+                    .firstOrNull { it.type == androidx.media3.common.C.TRACK_TYPE_AUDIO }
+                val format = if (audio != null && audio.length > 0) audio.getTrackFormat(0) else null
+                ErrorReporter.log(
+                    "stall",
+                    "stalled on track $trackId buffered=${exo.totalBufferedDuration}ms " +
+                        "retries=$networkRetries invalidations=${invalidationsFor(trackId)} " +
+                        "bitrate=${format?.bitrate} codec=${format?.sampleMimeType} " +
+                        "position=${exo.currentPosition}ms",
+                )
+                noteInvalidation(trackId)
+                noteInvalidation(trackId)
                 container.resolver.invalidate(trackId)
                 reprepareQueue(exo, resume = true)
             }

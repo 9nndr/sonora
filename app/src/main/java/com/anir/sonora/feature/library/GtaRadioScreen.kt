@@ -120,6 +120,9 @@ private object GtaCoverCache {
 
     fun peek(key: String): String? = synchronized(mem) { mem[key] }
 
+    /** Everything on disk, so the first frame of the section already has its covers. */
+    fun all(): Map<String, String> = synchronized(mem) { HashMap(mem) }
+
     fun load(context: Context) {
         if (loaded) return
         loaded = true
@@ -193,8 +196,11 @@ fun GtaRadioScreen(onBack: () -> Unit) {
     var queued by remember { mutableStateOf(0) }
     val covers = GtaUiState.covers
 
-    LaunchedEffect(Unit) {
+    // Read the cover cache before the first frame: entering the section must never show empty
+    // tiles and then start searching again. The disk read is a small JSON, done once per process.
+    remember {
         GtaCoverCache.load(context)
+        GtaCoverCache.all().forEach { (key, url) -> if (!covers.containsKey(key)) covers[key] = url }
     }
     // Keep the filter, the mode and the position for the next visit.
     LaunchedEffect(filter, topOnly) {
