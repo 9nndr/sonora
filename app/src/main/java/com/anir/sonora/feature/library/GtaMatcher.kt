@@ -5,6 +5,7 @@ import com.anir.sonora.core.model.Track
 import com.anir.sonora.core.network.MusicCatalog
 import com.anir.sonora.report.ErrorReporter
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
@@ -143,6 +144,24 @@ object GtaMatcher {
             )
             null
         }
+
+    private val warmGate = kotlinx.coroutines.sync.Semaphore(2)
+
+    /**
+     * Gets a row ready before it is pressed: resolves the catalogue entry and then the stream URL,
+     * so a press is a cache hit. Two at a time, in the background, never on the press path.
+     */
+    suspend fun warm(
+        context: Context,
+        catalog: MusicCatalog,
+        resolver: com.anir.sonora.core.network.AudioEndpointResolver,
+        song: RadioSong,
+    ) {
+        warmGate.withPermit {
+            val track = resolve(context, catalog, song) ?: return@withPermit
+            runCatching { resolver.resolve(track.id) }
+        }
+    }
 
     /** Resolves a cover for a row without blocking anything. */
     suspend fun coverFor(catalog: MusicCatalog, song: RadioSong): String? = withContext(Dispatchers.IO) {

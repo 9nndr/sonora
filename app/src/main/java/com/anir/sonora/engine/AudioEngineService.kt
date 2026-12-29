@@ -268,17 +268,8 @@ class AudioEngineService : MediaSessionService() {
             throw IOException("مش قادر أجيب مسار الصوت لـ $trackId", e)
         }
 
-        // A cached link can expire between the tap and the player opening it: check it first and
-        // resolve a fresh one instead of handing the player a URL the server will refuse.
-        if (!isReachable(endpoint)) {
-            ErrorReporter.log("playback", "stale stream url for $trackId, re-resolving")
-            container.resolver.invalidate(trackId)
-            endpoint = try {
-                container.resolver.resolve(trackId)
-            } catch (e: Exception) {
-                throw IOException("مش قادر أجيب مسار الصوت لـ $trackId", e)
-            }
-        }
+        // No pre-flight probe here: a blocking round trip on the playback path cost seconds per
+        // press. A URL the server refuses is handled by the re-resolve in recoverFromError.
 
         return spec.buildUpon()
             .setUri("${endpoint.url}&rn=${requestCounter.incrementAndGet()}")
@@ -368,6 +359,16 @@ class AudioEngineService : MediaSessionService() {
         }
 
         override fun onTimelineChanged(timeline: Timeline, reason: Int) = extendRadioIfNeeded()
+
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            if (playbackState == Player.STATE_READY) {
+                val id = exo.currentMediaItem?.mediaId
+                val started = PlaybackTiming.consume()
+                if (started > 0L && id != null) {
+                    ErrorReporter.log("timing", "ready in ${System.currentTimeMillis() - started} ms for $id")
+                }
+            }
+        }
 
         override fun onRepeatModeChanged(repeatMode: Int) = extendRadioIfNeeded()
 

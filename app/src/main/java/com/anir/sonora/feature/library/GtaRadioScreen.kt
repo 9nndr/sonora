@@ -209,6 +209,19 @@ fun GtaRadioScreen(onBack: () -> Unit) {
 
     fun playOne(song: RadioSong) {
         if (resolving != null) return
+        // A row that was warmed starts from cache with no network call at all.
+        val ready = GtaMatcher.cachedId(context, song)
+        if (ready != null) {
+            engine.startRadio(
+                Track(
+                    id = ready,
+                    title = song.title,
+                    artist = song.artist,
+                    artworkUrl = covers[song.key] ?: GtaCoverCache.peek(song.key),
+                ),
+            )
+            return
+        }
         resolving = song.key
         scope.launch {
             val track = resolve(song)
@@ -371,7 +384,10 @@ fun GtaRadioScreen(onBack: () -> Unit) {
 
         LazyColumn(contentPadding = PaddingValues(bottom = 24.dp + LocalDockPadding.current)) {
             itemsIndexed(shown, key = { idx, song -> "${song.key}|$idx" }) { idx, song ->
-                LaunchedEffect(song.key) { coverOf(song) }
+                LaunchedEffect(song.key) {
+                    coverOf(song)
+                    GtaMatcher.warm(context, container.catalog, container.resolver, song)
+                }
                 Row(
                     Modifier
                         .fillMaxWidth()
