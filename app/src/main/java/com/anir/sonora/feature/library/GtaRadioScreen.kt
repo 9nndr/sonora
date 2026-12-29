@@ -3,8 +3,11 @@ package com.anir.sonora.feature.library
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,12 +15,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -166,6 +173,7 @@ fun GtaRadioScreen(onBack: () -> Unit) {
     val all = remember(stations) { stations.flatMap { it.songs } }
     val top = remember { GtaRadioData.loadTop(context) }
     var topOnly by remember { mutableStateOf(false) }
+    var menuOpen by remember { mutableStateOf(false) }
     var filter by remember { mutableStateOf<String?>(null) }
     var resolving by remember { mutableStateOf<String?>(null) }
     var queued by remember { mutableStateOf(0) }
@@ -313,15 +321,50 @@ fun GtaRadioScreen(onBack: () -> Unit) {
         }
 
         Row(
-            Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            SonoraPill("الكل", selected = filter == null && !topOnly) { filter = null; topOnly = false }
-            stations.forEach { st ->
-                SonoraPill(st.name, selected = filter == st.name) { filter = st.name }
+            Box {
+                SonoraPill(
+                    label = filter ?: "الكل",
+                    selected = true,
+                    modifier = Modifier.widthIn(max = 220.dp),
+                ) { menuOpen = true }
+                DropdownMenu(
+                    expanded = menuOpen,
+                    onDismissRequest = { menuOpen = false },
+                ) {
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                "الكل",
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        },
+                        leadingIcon = {
+                            if (filter == null) Icon(Icons.Default.Check, null, modifier = Modifier.size(18.dp))
+                        },
+                        onClick = { filter = null; topOnly = false; menuOpen = false },
+                    )
+                    stations.forEach { st ->
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    st.name,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            },
+                            leadingIcon = {
+                                if (filter == st.name) Icon(Icons.Default.Check, null, modifier = Modifier.size(18.dp))
+                            },
+                            onClick = { filter = st.name; topOnly = false; menuOpen = false },
+                        )
+                    }
+                }
             }
         }
 
