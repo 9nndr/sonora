@@ -102,7 +102,7 @@ object InnerTubeSession {
         return cached ?: "1.20241201.01.00"
     }
 
-    private fun http(): OkHttpClient? = client
+    internal fun http(): OkHttpClient? = client
 
     private fun mintVisitor(): String? {
         val c = http() ?: return null

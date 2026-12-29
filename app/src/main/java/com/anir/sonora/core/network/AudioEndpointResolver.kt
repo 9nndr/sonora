@@ -82,7 +82,8 @@ object AudioEndpointResolver {
         val key = slotKey(trackId, level)
         synchronized(keyLocks.getOrCreate(key) { Any() }) {
             peek(trackId, level)?.let { return it }
-            val endpoint = (if (canUseFastPath(trackId)) resolveFastOrNull(trackId, level) else null)
+            val endpoint = resolveInnerTube(trackId, level)
+                ?: (if (canUseFastPath(trackId)) resolveFastOrNull(trackId, level) else null)
                 ?: resolveFull(trackId, level)
             endpointCache[key] = endpoint
             return endpoint
@@ -119,6 +120,44 @@ object AudioEndpointResolver {
         fastPlaybackErrors.set(0)
         fastLookupErrors.set(0)
     }
+
+    /**
+     * The stream, minted by YouTube's own player endpoint with the ANDROID_VR client family that
+     * still answers with plain adaptive URLs. This runs before the extractor, which is what was
+     * returning 403 on his phone; the extractor stays only as the fallback when every client here
+     * refuses, so a change on YouTube's side degrades instead of silencing playback.
+     */
+    private fun resolveInnerTube(trackId: String, level: AudioQuality): Endpoint? = try {
+        val links = InnerTubeApi.playerLinks(trackId)
+        if (links.isEmpty()) {
+            null
+        } else {
+            val candidates = links.map { link ->
+                CandidateStream(
+                    url = deobfuscate(trackId, link.url),
+                    kbps = link.kbps,
+                    isOpus = link.isOpus,
+                    isM4a = link.isM4a,
+                    itag = link.itag,
+                    isDrc = false,
+                ) to link.headers
+            }
+            val chosen = selectByQuality(candidates.map { it.first }, level, { it.kbps }, { it.isOpus })
+            val headers = candidates.firstOrNull { it.first.url == chosen?.url }?.second.orEmpty()
+            chosen?.let { toEndpoint(it, headersForUrl(it.url) + headers, usedFastPath = true) }
+        }
+    } catch (_: Exception) {
+        null
+    }
+
+    /** The `n` throttling parameter is only solvable by the extractor's own player machinery. */
+    private fun deobfuscate(trackId: String, url: String): String = runCatching {
+        if (Regex("[?&]n=").containsMatchIn(url)) {
+            YoutubeJavaScriptPlayerManager.getUrlWithThrottlingParameterDeobfuscated(trackId, url)
+        } else {
+            url
+        }
+    }.getOrDefault(url)
 
     private fun resolveFastOrNull(trackId: String, level: AudioQuality): Endpoint? = try {
         resolveFast(trackId, level).also { fastLookupErrors.set(0) }
@@ -199,9 +238,12 @@ object AudioEndpointResolver {
     private fun isDrcStream(stream: AudioStream): Boolean =
         stream.itagItem?.isDrc == true || stream.content.contains("drc%3D1") || stream.content.contains("drc=1")
 
-    private fun toEndpoint(c: CandidateStream, usedFastPath: Boolean) = Endpoint(
+    private fun toEndpoint(c: CandidateStream, usedFastPath: Boolean) =
+        toEndpoint(c, headersForUrl(c.url), usedFastPath)
+
+    private fun toEndpoint(c: CandidateStream, headers: Map<String, String>, usedFastPath: Boolean) = Endpoint(
         url = c.url,
-        headers = headersForUrl(c.url),
+        headers = headers,
         expiresAtMs = parseExpiryMs(c.url),
         badgeLabel = formatBadge(c),
         renditionKey = "${c.itag}${if (c.isDrc) "d" else ""}",

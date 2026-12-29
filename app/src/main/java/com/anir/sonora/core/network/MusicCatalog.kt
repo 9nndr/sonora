@@ -73,12 +73,35 @@ object MusicCatalog {
         fun fetch(filter: String) = async(Dispatchers.IO) {
             runCatching { PagedSearch(query, filter).next() }.getOrDefault(emptyList())
         }
-        val tracks = fetch(FILTER_SONGS)
+        // Songs come from YouTube's own search endpoint. The extractor answered his phone with an
+        // HTML page where JSON was expected, so it is only the fallback for an empty answer here.
+        val tracks = async(Dispatchers.IO) {
+            val direct = runCatching { InnerTubeApi.searchSongs(query) }.getOrDefault(emptyList())
+            if (direct.isNotEmpty()) {
+                direct.map {
+                    Track(
+                        id = it.id,
+                        title = it.title,
+                        artist = it.artist,
+                        durationSec = it.durationSec.toLong(),
+                        artworkUrl = it.artworkUrl,
+                    )
+                }
+            } else {
+                runCatching { PagedSearch(query, FILTER_SONGS).next() }.getOrDefault(emptyList())
+            }
+        }
         val artists = fetch(FILTER_ARTISTS)
         val albums = fetch(FILTER_ALBUMS)
         val playlists = fetch(FILTER_PLAYLISTS)
         CombinedResults(
-            tracks = tracks.await().filterIsInstance<CatalogEntry.TrackEntry>().map { it.track },
+            tracks = tracks.await().mapNotNull {
+                when (it) {
+                    is Track -> it
+                    is CatalogEntry.TrackEntry -> it.track
+                    else -> null
+                }
+            },
             artists = artists.await().filterIsInstance<CatalogEntry.ArtistEntry>().map { it.artist },
             albums = albums.await().filterIsInstance<CatalogEntry.CollectionEntry>().map { it.collection },
             playlists = playlists.await().filterIsInstance<CatalogEntry.CollectionEntry>().map { it.collection },
