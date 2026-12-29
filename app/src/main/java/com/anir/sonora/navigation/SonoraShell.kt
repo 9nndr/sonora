@@ -197,10 +197,19 @@ fun SonoraShell(container: SonoraContainer, engine: EngineBridge) {
                     // screen and reverses mid-scroll.
                     .nestedScroll(remember {
                         object : NestedScrollConnection {
+                            private var accum = 0f
+                            private var lastSign = 0
+
                             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                                if (source == NestedScrollSource.UserInput && consumed.y != 0f) {
-                                    if (consumed.y > 2f) navHidden = true else if (consumed.y < -2f) navHidden = false
-                                }
+                                if (source != NestedScrollSource.UserInput || consumed.y == 0f) return Offset.Zero
+                                val sign = if (consumed.y > 0f) 1 else -1
+                                if (sign != lastSign) { accum = 0f; lastSign = sign }
+                                // A short jitter must not flicker the bar: 8dp dead zone, 24dp to act.
+                                accum += consumed.y
+                                val act = 24f * density.density
+                                val dead = 8f * density.density
+                                if (kotlin.math.abs(accum) < dead) return Offset.Zero
+                                if (accum > act) navHidden = false else if (accum < -act) navHidden = true
                                 return Offset.Zero
                             }
                         }
@@ -241,7 +250,7 @@ fun SonoraShell(container: SonoraContainer, engine: EngineBridge) {
                         detectVerticalDragGestures(onDragStart = { drag = 0f }) { change, amount ->
                             change.consume()
                             drag += amount
-                            if (drag > threshold) navHidden = true else if (drag < -threshold) navHidden = false
+                            if (drag < -threshold) navHidden = true else if (drag > threshold) navHidden = false
                         }
                     },
                 horizontalAlignment = Alignment.CenterHorizontally,
