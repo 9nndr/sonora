@@ -38,6 +38,11 @@ object InnerTubeSession {
     @Volatile private var clientVersion: String? = null
     @Volatile private var minting = false
 
+    /** How often the identity may be replaced after a bot wall, and when it last was. */
+    private const val REROLL_SETTLE_MS = 3 * 60 * 1000L
+    private val rerollLock = Any()
+    @Volatile private var lastRerollMs = 0L
+
     fun install(context: Context, httpClient: OkHttpClient) {
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         client = httpClient
@@ -85,6 +90,30 @@ object InnerTubeSession {
         } finally {
             minting = false
         }
+    }
+
+    /**
+     * Replaces the visitor identity with one this install has never used, and keeps it.
+     *
+     * A bot wall is bound to the visitor, not to the phone or the network: the same phone streams
+     * fine on one visitor and is refused with LOGIN_REQUIRED on another. Music Lite meets the same
+     * wall and gets past it by minting a fresh visitor and asking again, so this does the same. The
+     * old value is only dropped once a new one is in hand, and a wall that survives a fresh visitor
+     * is the network's, so the reroll is budgeted to one every few minutes.
+     *
+     * @return the new visitor, or null when it could not be minted or the budget is spent.
+     */
+    fun rerollVisitor(): String? = synchronized(rerollLock) {
+        val now = System.currentTimeMillis()
+        if (now - lastRerollMs < REROLL_SETTLE_MS) return null
+        lastRerollMs = now
+        val fresh = mintVisitor() ?: return null
+        visitor = fresh
+        prefs?.edit()
+            ?.putString(KEY_VISITOR, fresh)
+            ?.putLong(KEY_VISITOR_AT, now)
+            ?.apply()
+        fresh
     }
 
     /** The client version music.youtube.com is serving right now, else the last one seen. */

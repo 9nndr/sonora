@@ -36,6 +36,8 @@ object AudioEndpointResolver {
         val badgeLabel: String,
         val renditionKey: String,
         val usedFastPath: Boolean = false,
+        /** The InnerTube client that minted the URL, when the InnerTube path minted it. */
+        val mintedBy: String? = null,
     )
 
     private data class CandidateStream(
@@ -110,7 +112,14 @@ object AudioEndpointResolver {
             fullExtractorOnly[trackId] = true
             if (fastPlaybackErrors.incrementAndGet() >= 2) pauseFastPath()
         }
+        // GVS walls a visitor on the app clients: their URLs are refused mid-file while the same
+        // visitor still gets URLs at /player, so re-resolving with the same identity would only
+        // mint another refused URL. Music Lite replaces the identity in exactly this case.
+        if (evicted.any { it.mintedBy in VISITOR_WALLED_CLIENTS }) InnerTubeSession.rerollVisitor()
     }
+
+    /** Clients whose media GVS walls per visitor rather than per client. */
+    private val VISITOR_WALLED_CLIENTS = setOf("VISIONOS", "ANDROID_VR")
 
     private fun canUseFastPath(trackId: String): Boolean =
         fullExtractorOnly[trackId] == null && System.currentTimeMillis() >= fastPathPausedUntilMs
@@ -122,10 +131,11 @@ object AudioEndpointResolver {
     }
 
     /**
-     * The stream, minted by YouTube's own player endpoint with the ANDROID_VR client family that
-     * still answers with plain adaptive URLs. This runs before the extractor, which is what was
-     * returning 403 on his phone; the extractor stays only as the fallback when every client here
-     * refuses, so a change on YouTube's side degrades instead of silencing playback.
+     * The stream, minted by YouTube's own player endpoint on the main site, visionOS first: that is
+     * the one client still served plain adaptive audio URLs with no PO Token and no `n` parameter.
+     * This runs before the extractor, which is what was returning 403 on his phone; the extractor
+     * stays only as the fallback when every client here refuses, so a change on YouTube's side
+     * degrades instead of silencing playback.
      */
     private fun resolveInnerTube(trackId: String, level: AudioQuality): Endpoint? = try {
         val links = InnerTubeApi.playerLinks(trackId)
@@ -133,20 +143,28 @@ object AudioEndpointResolver {
             null
         } else {
             val candidates = links.map { link ->
-                CandidateStream(
-                    url = deobfuscate(trackId, link.url),
-                    kbps = link.kbps,
-                    isOpus = link.isOpus,
-                    isM4a = link.isM4a,
-                    itag = link.itag,
-                    isDrc = false,
-                ) to link.headers
+                Triple(
+                    CandidateStream(
+                        url = deobfuscate(trackId, link.url),
+                        kbps = link.kbps,
+                        isOpus = link.isOpus,
+                        isM4a = link.isM4a,
+                        itag = link.itag,
+                        isDrc = false,
+                    ),
+                    link.headers,
+                    link.client,
+                )
             }
             val chosen = selectByQuality(candidates.map { it.first }, level, { it.kbps }, { it.isOpus })
-            val headers = candidates.firstOrNull { it.first.url == chosen?.url }?.second.orEmpty()
+            val picked = candidates.firstOrNull { it.first.url == chosen?.url }
             // Only the minting client's own headers: adding the extractor's browser headers to a URL
             // an app client minted is the known 403, so this path does not merge them.
-            chosen?.let { toEndpoint(it, headers, usedFastPath = true) }
+            if (chosen != null && picked != null) {
+                toEndpoint(chosen, picked.second, usedFastPath = true, mintedBy = picked.third)
+            } else {
+                null
+            }
         }
     } catch (_: Exception) {
         null
@@ -243,13 +261,19 @@ object AudioEndpointResolver {
     private fun toEndpoint(c: CandidateStream, usedFastPath: Boolean) =
         toEndpoint(c, headersForUrl(c.url), usedFastPath)
 
-    private fun toEndpoint(c: CandidateStream, headers: Map<String, String>, usedFastPath: Boolean) = Endpoint(
+    private fun toEndpoint(
+        c: CandidateStream,
+        headers: Map<String, String>,
+        usedFastPath: Boolean,
+        mintedBy: String? = null,
+    ) = Endpoint(
         url = c.url,
         headers = headers,
         expiresAtMs = parseExpiryMs(c.url),
         badgeLabel = formatBadge(c),
         renditionKey = "${c.itag}${if (c.isDrc) "d" else ""}",
         usedFastPath = usedFastPath,
+        mintedBy = mintedBy,
     )
 
     private fun formatBadge(c: CandidateStream): String {

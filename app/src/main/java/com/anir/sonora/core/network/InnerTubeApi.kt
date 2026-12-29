@@ -12,15 +12,25 @@ import java.io.IOException
  *
  * NewPipeExtractor answered Sonora's search with an HTML page and its player with a 403, while the
  * same phone and network stream fine through Music Lite. The difference is the client identity:
- * each request carries a real client (WEB_REMIX for search, the ANDROID_VR family for the player),
- * that client's own version and user agent, and the minted visitor id. Nothing here adds headers on
- * top of the extractor - search and stream resolution stop going through it.
+ * each request carries a real client (WEB_REMIX for search, the visionOS and Android VR clients for
+ * the player), that client's own version and user agent, and the minted visitor id. Nothing here
+ * adds headers on top of the extractor - search and stream resolution stop going through it.
  */
 object InnerTubeApi {
 
     private const val MUSIC_API = "https://music.youtube.com/youtubei/v1"
     private const val MUSIC_ORIGIN = "https://music.youtube.com"
     private const val MUSIC_KEY = "AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8"
+
+    /**
+     * The player lives on the main site, not on the music site.
+     *
+     * Music Lite learned this the hard way: music.youtube.com answers these clients with
+     * SABR-only responses, which carry no direct audio URL at all, while www.youtube.com serves
+     * them plain adaptive URLs a plain HTTP player can fetch. Same clients, same body.
+     */
+    private const val PLAYER_API = "https://www.youtube.com/youtubei/v1/player"
+    private const val YOUTUBE_ORIGIN = "https://www.youtube.com"
 
     /** A playable audio URL, with the identity it was minted for. */
     data class AudioLink(
@@ -31,6 +41,8 @@ object InnerTubeApi {
         val isM4a: Boolean,
         val itag: Int,
         val expiresInSec: Long,
+        /** The InnerTube client that minted this URL: `VISIONOS`, `ANDROID_VR`, ... */
+        val client: String,
     )
 
     /** One search result. */
@@ -54,6 +66,11 @@ object InnerTubeApi {
         val model: String? = null,
         val build: String? = null,
         val packageName: String? = null,
+        /**
+         * The user agent a `googlevideo` request made for this client's URL must carry. Music Lite's
+         * request policy maps every ANDROID_VR URL to the 1.61.48 agent whichever build minted it.
+         */
+        val mediaUserAgent: String? = null,
     )
 
     private val webRemix get() = Client(
@@ -64,11 +81,25 @@ object InnerTubeApi {
     )
 
     /**
-     * The ladder Music Lite's stream path leads with. ANDROID_VR answers with plain adaptive URLs
-     * and no signature cipher, which is what a player without a DroidGuard token can actually use.
+     * The player ladder, in Music Lite's order.
+     *
+     * VISIONOS leads because it is the one client YouTube still serves direct adaptive audio URLs
+     * to without a PO Token and without an `n` parameter: no attestation, no player-script
+     * transform, so a plain HTTP player can use the URL as it comes. The Android VR builds follow,
+     * then the two app clients YouTube has been serving unattested the longest.
+     *
+     * The web clients are deliberately absent: they only stream over SABR sessions, which this
+     * player cannot open, and their URLs need a BotGuard token that only a WebView can mint.
      */
     private val playerLadder: List<Client>
         get() = listOf(
+            Client(
+                name = "VISIONOS", id = "101", version = "1.02",
+                userAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 " +
+                    "(KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+                osName = "visionOS", osVersion = "26.5.23O471",
+                make = "Apple", model = "RealityDevice17,1",
+            ),
             Client(
                 name = "ANDROID_VR", id = "28", version = "1.65.10",
                 userAgent = "com.google.android.apps.youtube.vr.oculus/1.65.10 " +
@@ -76,6 +107,7 @@ object InnerTubeApi {
                 osName = "Android", osVersion = "12L", sdk = "32",
                 make = "Oculus", model = "Quest 3", build = "SQ3A.220605.009.A1",
                 packageName = "com.google.android.apps.youtube.vr.oculus",
+                mediaUserAgent = VR_STREAM_USER_AGENT,
             ),
             Client(
                 name = "ANDROID_VR", id = "28", version = "1.61.48",
@@ -84,6 +116,7 @@ object InnerTubeApi {
                 osName = "Android", osVersion = "12", sdk = "32",
                 make = "Oculus", model = "Quest 3", build = "SQ3A.220605.009.A1",
                 packageName = "com.google.android.apps.youtube.vr.oculus",
+                mediaUserAgent = VR_STREAM_USER_AGENT,
             ),
             Client(
                 name = "IOS", id = "5", version = "21.03.1",
@@ -93,12 +126,11 @@ object InnerTubeApi {
                 packageName = "com.google.ios.youtube",
             ),
             Client(
-                name = "ANDROID_MUSIC", id = "21", version = "7.21.50",
-                userAgent = "com.google.android.apps.youtube.music/7.21.50 (Linux; U; Android 14) gzip",
+                name = "ANDROID", id = "3", version = "21.03.38",
+                userAgent = "com.google.android.youtube/21.03.38 (Linux; U; Android 14) gzip",
                 osName = "Android", osVersion = "14", sdk = "34",
-                packageName = "com.google.android.apps.youtube.music",
+                packageName = "com.google.android.youtube",
             ),
-            webRemix,
         )
 
     // ---------------------------------------------------------------- search
@@ -227,36 +259,107 @@ object InnerTubeApi {
 
     /** Every audio URL the first answering client offered, best first. */
     fun playerLinks(videoId: String): List<AudioLink> {
-        var lastFailure: String? = null
+        val first = askLadder(videoId)
+        if (first.links.isNotEmpty()) return first.links
+        if (first.walled) {
+            // A wall at /player issues no stream URLs, so nothing else would ever ask again with a
+            // different identity: every request would repeat the same refusal until the cached
+            // visitor expired. One fresh visitor, one more pass - that is Music Lite's way past it.
+            val fresh = InnerTubeSession.rerollVisitor()
+            if (fresh != null) {
+                com.anir.sonora.report.ErrorReporter.log(
+                    "innertube",
+                    "bot wall on $videoId (${first.lastFailure}), retrying with a fresh visitor",
+                )
+                val second = askLadder(videoId)
+                if (second.links.isNotEmpty()) return second.links
+                com.anir.sonora.report.ErrorReporter.log(
+                    "innertube",
+                    "player failed for $videoId after a fresh visitor: ${second.lastFailure}",
+                )
+                return emptyList()
+            }
+            com.anir.sonora.report.ErrorReporter.log(
+                "innertube",
+                "bot wall on $videoId (${first.lastFailure}), no fresh visitor to try",
+            )
+            return emptyList()
+        }
+        com.anir.sonora.report.ErrorReporter.log("innertube", "player failed for $videoId: ${first.lastFailure}")
+        return emptyList()
+    }
+
+    private class Attempt(
+        val links: List<AudioLink>,
+        val walled: Boolean,
+        val lastFailure: String,
+    )
+
+    /** One pass over [playerLadder]: the first client that answers with direct audio URLs wins. */
+    private fun askLadder(videoId: String): Attempt {
+        var lastFailure = "no client answered"
+        var walled = false
         for (client in playerLadder) {
+            val label = "${client.name} ${client.version}"
             val body = JSONObject()
                 .put("context", context(client, "ar", "EG"))
                 .put("videoId", videoId)
                 .put("contentCheckOk", true)
                 .put("racyCheckOk", true)
                 .toString()
-            val text = runCatching {
-                post("$MUSIC_API/player?key=$MUSIC_KEY&prettyPrint=false", body, client)
-            }.getOrNull() ?: continue
-            val root = runCatching { JSONObject(text) }.getOrNull() ?: continue
-            val status = root.optJSONObject("playabilityStatus")?.optString("status").orEmpty()
-            if (status.isNotEmpty() && !status.equals("OK", ignoreCase = true)) {
-                lastFailure = "${client.name} $status"
+            var text: String? = null
+            try {
+                text = post("$PLAYER_API?prettyPrint=false", body, client)
+            } catch (error: Exception) {
+                lastFailure = "$label ${error.message ?: "failed"}"
                 continue
             }
-            val streaming = root.optJSONObject("streamingData") ?: continue
-            val formats = streaming.optJSONArray("adaptiveFormats") ?: continue
+            if (text == null) {
+                lastFailure = "$label no response"
+                continue
+            }
+            val payload = text
+            val root = try {
+                JSONObject(payload)
+            } catch (_: Exception) {
+                null
+            }
+            if (root == null) {
+                lastFailure = "$label not JSON"
+                continue
+            }
+            val playability = root.optJSONObject("playabilityStatus")
+            val status = playability?.optString("status").orEmpty()
+            if (status.isNotEmpty() && !status.equals("OK", ignoreCase = true)) {
+                lastFailure = "$label $status"
+                if (isWall(status, playability)) walled = true
+                com.anir.sonora.report.ErrorReporter.log("innertube", "$label -> $status")
+                continue
+            }
+            val streaming = root.optJSONObject("streamingData")
+            val formats = streaming?.optJSONArray("adaptiveFormats")
+            if (streaming == null || formats == null) {
+                lastFailure = "$label no streaming data"
+                continue
+            }
             val audio = (0 until formats.length()).mapNotNull { formats.optJSONObject(it) }
-                .filter { it.optString("mimeType").startsWith("audio/") && it.optString("url").isNotBlank() }
+                .filter { it.optString("mimeType").startsWith("audio/") }
+                .filter { it.optString("url").isNotBlank() }
                 .filter { f -> f.optJSONObject("audioTrack")?.optBoolean("audioIsDefault", true) != false }
             val usable = audio.filterNot { it.optBoolean("isDrc", false) }.ifEmpty { audio }
             if (usable.isEmpty()) {
-                lastFailure = "${client.name} no direct audio url"
+                val sabr = streaming.optString("serverAbrStreamingUrl").isNotBlank()
+                lastFailure = "$label " + if (sabr) "SABR only" else "no direct audio url"
+                com.anir.sonora.report.ErrorReporter.log("innertube", lastFailure)
                 continue
             }
+            // An `n` parameter throttles the URL until the player script transforms it, and that
+            // transform needs the extractor's machinery. A client that serves URLs without it wins.
+            val untransformed = usable.filterNot { N_PARAM.containsMatchIn(it.optString("url")) }
+            val picked = untransformed.ifEmpty { usable }
             val headers = streamHeaders(client)
             val expires = streaming.optLong("expiresInSeconds", 21_600L)
-            val links = usable.map { f ->
+            val links = picked.map { f ->
                 val mime = f.optString("mimeType")
                 AudioLink(
                     url = f.optString("url"),
@@ -266,15 +369,31 @@ object InnerTubeApi {
                     isM4a = mime.startsWith("audio/mp4"),
                     itag = f.optInt("itag", 0),
                     expiresInSec = expires,
+                    client = client.name,
                 )
             }
-            if (links.isNotEmpty()) return links
-            lastFailure = "${client.name} no direct audio url"
+            com.anir.sonora.report.ErrorReporter.log(
+                "innertube",
+                "$label OK: ${links.size} audio urls, best ${links.maxOfOrNull { it.kbps } ?: 0}k " +
+                    "n=${picked.size != usable.size}",
+            )
+            return Attempt(links, walled, lastFailure)
         }
-        if (lastFailure != null) {
-            com.anir.sonora.report.ErrorReporter.log("innertube", "player failed for $videoId: $lastFailure")
-        }
-        return emptyList()
+        return Attempt(emptyList(), walled, lastFailure)
+    }
+
+    private val N_PARAM = Regex("[?&]n=")
+
+    /** A refusal that is about the visitor rather than about the song. */
+    private val BOT_WALL = Regex(
+        "not a bot|confirm you.re|sign in to confirm|لست روبوت|تأكيد أنّك",
+        RegexOption.IGNORE_CASE,
+    )
+
+    private fun isWall(status: String, playability: JSONObject?): Boolean {
+        if (status.equals("LOGIN_REQUIRED", ignoreCase = true)) return true
+        val reason = playability?.optString("reason").orEmpty()
+        return BOT_WALL.containsMatchIn(reason)
     }
 
     // ---------------------------------------------------------------- plumbing
@@ -298,26 +417,36 @@ object InnerTubeApi {
 
     private fun post(url: String, body: String, client: Client): String? {
         val http = InnerTubeSession.http() ?: throw IOException("no http client")
+        // The player runs on the main site, search on the music site; each request carries its own
+        // site's origin, which is what a real client of that site sends.
+        val origin = if (url.startsWith(PLAYER_API)) YOUTUBE_ORIGIN else MUSIC_ORIGIN
         val builder = Request.Builder()
             .url(url)
             .post(body.toRequestBody("application/json".toMediaType()))
             .addHeader("Content-Type", "application/json")
-            .addHeader("Accept", "application/json")
-            .addHeader("Accept-Language", "ar-EG,ar;q=0.9,en;q=0.8")
             .addHeader("X-Goog-Api-Format-Version", "1")
             .addHeader("X-YouTube-Client-Name", client.id)
             .addHeader("X-YouTube-Client-Version", client.version)
-            .addHeader("X-Origin", MUSIC_ORIGIN)
-            .addHeader("Referer", "$MUSIC_ORIGIN/")
+            .addHeader("X-Origin", origin)
+            .addHeader("Referer", "$origin/")
             .addHeader("User-Agent", client.userAgent)
-            .addHeader("Cookie", "SOCS=CAI; CONSENT=YES+cb")
+        if (origin == MUSIC_ORIGIN) {
+            // Search still goes to the music site, where the consent cookie is what keeps YouTube
+            // from answering with its consent page. An app client sends no cookie at all, so the
+            // player request carries none: a browser's consent cookie on an ANDROID_VR request is a
+            // fingerprint no real client has.
+            builder.addHeader("Accept", "application/json")
+            builder.addHeader("Accept-Language", "ar-EG,ar;q=0.9,en;q=0.8")
+            builder.addHeader("Cookie", "SOCS=CAI; CONSENT=YES+cb")
+        }
         InnerTubeSession.visitorData()?.let { builder.addHeader("X-Goog-Visitor-Id", it) }
         http.newCall(builder.build()).execute().use { response ->
             val text = response.body?.string().orEmpty()
             if (!response.isSuccessful) {
                 com.anir.sonora.report.ErrorReporter.log(
                     "innertube",
-                    "${client.name} ${response.code} for ${url.substringAfter("youtubei/v1/")}",
+                    "${client.name} ${response.code} for ${url.substringAfter("youtubei/v1/")}: " +
+                        text.take(200).replace("\n", " "),
                 )
                 throw IOException("HTTP ${response.code}")
             }
@@ -328,14 +457,13 @@ object InnerTubeApi {
     /**
      * The headers a `googlevideo` request must carry for the client that minted its URL.
      *
-     * A real Android VR or iOS client sends no Origin, no Referer and no Sec-Fetch triple - those
-     * are browser-only. Sending them on a URL an app client minted is the known cause of a 403, and
-     * it is what the port did at first. Music Lite's own request policy says the same, and its
-     * user agent for an ANDROID_VR URL is the 1.61.48 one whichever build minted it.
+     * A real visionOS or Android VR client sends no Origin, no Referer and no Sec-Fetch triple -
+     * those are browser-only. Sending them on a URL an app client minted is the known cause of a
+     * 403, and Music Lite's own request policy says the same.
      */
     private fun streamHeaders(client: Client): Map<String, String> {
         val out = LinkedHashMap<String, String>()
-        out["User-Agent"] = if (client.name == "ANDROID_VR") VR_STREAM_USER_AGENT else client.userAgent
+        out["User-Agent"] = client.mediaUserAgent ?: client.userAgent
         out["Accept"] = "*/*"
         // Media is already compressed and served in byte ranges; identity keeps the ranges exact.
         out["Accept-Encoding"] = "identity"
