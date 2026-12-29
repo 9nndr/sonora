@@ -325,12 +325,24 @@ object InnerTubeApi {
         }
     }
 
+    /**
+     * The headers a `googlevideo` request must carry for the client that minted its URL.
+     *
+     * A real Android VR or iOS client sends no Origin, no Referer and no Sec-Fetch triple - those
+     * are browser-only. Sending them on a URL an app client minted is the known cause of a 403, and
+     * it is what the port did at first. Music Lite's own request policy says the same, and its
+     * user agent for an ANDROID_VR URL is the 1.61.48 one whichever build minted it.
+     */
     private fun streamHeaders(client: Client): Map<String, String> {
         val out = LinkedHashMap<String, String>()
-        out["User-Agent"] = client.userAgent
-        out["Origin"] = MUSIC_ORIGIN
-        out["Referer"] = "$MUSIC_ORIGIN/"
-        InnerTubeSession.visitorData()?.let { out["X-Goog-Visitor-Id"] = it }
+        out["User-Agent"] = if (client.name == "ANDROID_VR") VR_STREAM_USER_AGENT else client.userAgent
+        out["Accept"] = "*/*"
+        // Media is already compressed and served in byte ranges; identity keeps the ranges exact.
+        out["Accept-Encoding"] = "identity"
         return out
     }
+
+    private const val VR_STREAM_USER_AGENT =
+        "com.google.android.apps.youtube.vr.oculus/1.61.48 " +
+            "(Linux; U; Android 12; en_US; Quest 3; Build/SQ3A.220605.009.A1; Cronet/132.0.6808.3)"
 }

@@ -144,7 +144,9 @@ object AudioEndpointResolver {
             }
             val chosen = selectByQuality(candidates.map { it.first }, level, { it.kbps }, { it.isOpus })
             val headers = candidates.firstOrNull { it.first.url == chosen?.url }?.second.orEmpty()
-            chosen?.let { toEndpoint(it, headersForUrl(it.url) + headers, usedFastPath = true) }
+            // Only the minting client's own headers: adding the extractor's browser headers to a URL
+            // an app client minted is the known 403, so this path does not merge them.
+            chosen?.let { toEndpoint(it, headers, usedFastPath = true) }
         }
     } catch (_: Exception) {
         null
